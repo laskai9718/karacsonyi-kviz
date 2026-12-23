@@ -1,6 +1,6 @@
 window.QuizHost = (() => {
   const baseQuestions = window.QUIZ_QUESTIONS || [];
-  const bonusQuestions = window.BONUS_QUESTIONS || [];
+  const bonusQuestions = (window.BONUS_QUESTIONS || []).filter(q => q && q.type !== 'image-mcq');
   const allQuestions = [...baseQuestions, ...bonusQuestions];
   const ROOM_PREFIX = 'xmas-kviz-2026-';
   const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
@@ -66,7 +66,6 @@ window.QuizHost = (() => {
   function getQuestionType(q) {
     if (!q) return 'mcq';
     if (q.type === 'estimate') return 'estimate';
-    if (q.type === 'image-mcq' && Array.isArray(q.images) && q.images.length === 4) return 'image-mcq';
     return 'mcq';
   }
 
@@ -84,9 +83,6 @@ window.QuizHost = (() => {
     if (Array.isArray(q.a) && q.a.length === 4) {
       nextQ.a = indices.map(i => q.a[i]);
     }
-    if (Array.isArray(q.images) && q.images.length === 4) {
-      nextQ.images = indices.map(i => q.images[i]);
-    }
     if (typeof q.c === 'number') {
       nextQ.c = indices.indexOf(q.c);
     }
@@ -96,17 +92,6 @@ window.QuizHost = (() => {
   function isNegationQuestion(q) {
     if (!q || typeof q.q !== 'string') return false;
     return /\b(nem igaz|hamis|nem tartozik|nem jellemző|kivétel)\b/i.test(q.q);
-  }
-
-  function preloadNextQuestionImages() {
-    const nextQ = activeQuestions[currentQIndex + 1];
-    if (!nextQ || !Array.isArray(nextQ.images)) return;
-    nextQ.images.forEach(src => {
-      if (typeof src === 'string' && src.trim()) {
-        const img = new Image();
-        img.src = src;
-      }
-    });
   }
 
   function isFinalQuestion() {
@@ -427,22 +412,10 @@ window.QuizHost = (() => {
     updateAnsweredCount();
 
     const optionsGrid = document.getElementById('hostOptions');
-    const imageGrid = document.getElementById('hostImageGrid');
 
-    if (qType === 'image-mcq') {
+    if (qType === 'estimate') {
       optionsGrid?.classList.add('hidden');
-      imageGrid?.classList.remove('hidden');
-      document.querySelectorAll('#hostImageGrid .img-opt-box').forEach((el, i) => {
-        el.classList.remove('opt-dim', 'opt-correct');
-        const img = el.querySelector('img');
-        if (img) img.src = q.images[i] || '';
-      });
-      preloadNextQuestionImages();
-    } else if (qType === 'estimate') {
-      optionsGrid?.classList.add('hidden');
-      imageGrid?.classList.add('hidden');
     } else {
-      imageGrid?.classList.add('hidden');
       optionsGrid?.classList.remove('hidden');
       document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
         el.classList.remove('opt-dim', 'opt-correct');
@@ -502,12 +475,7 @@ window.QuizHost = (() => {
     const qType = getQuestionType(q);
     let estimateTarget = null;
 
-    if (qType === 'image-mcq') {
-      document.querySelectorAll('#hostImageGrid .img-opt-box').forEach((el, i) => {
-        if (i === q.c) el.classList.add('opt-correct');
-        else el.classList.add('opt-dim');
-      });
-    } else if (qType === 'estimate') {
+    if (qType === 'estimate') {
       estimateTarget = scoreEstimateRound(q);
       const unitText = q.unit ? ` ${q.unit}` : '';
       const qTextEl = document.getElementById('hostQuestionText');

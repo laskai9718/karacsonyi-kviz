@@ -26,7 +26,7 @@ const negationTopics = [
 ];
 
 const nemIgaz = negationQuestions.map(q => ({ type: "mcq", ...q }));
-negationTopics.forEach((topic, i) => {
+negationTopics.forEach(topic => {
   nemIgaz.push({
     type: "mcq",
     q: `Melyik NEM igaz a(z) ${topic} kapcsán?`,
@@ -64,23 +64,8 @@ for (let i = 11; i <= 50; i++) {
   });
 }
 
-const kepes = [];
-for (let i = 1; i <= 50; i++) {
-  const pad = String(i).padStart(2, "0");
-  kepes.push({
-    type: "image-mcq",
-    q: `Melyik kép illik legjobban a #${i}. ünnepi feladathoz?`,
-    images: [
-      `./assets/q/q${pad}-a.jpg`,
-      `./assets/q/q${pad}-b.jpg`,
-      `./assets/q/q${pad}-c.jpg`,
-      `./assets/q/q${pad}-d.jpg`
-    ],
-    c: i % 4
-  });
-}
-
-const bonusQuestions = [...nemIgaz, ...tippelos, ...kepes];
+const bonusQuestions = [...nemIgaz, ...tippelos];
 const out = `window.BONUS_QUESTIONS = ${JSON.stringify(bonusQuestions, null, 2)};\n`;
+fs.mkdirSync(path.join("data"), { recursive: true });
 fs.writeFileSync(path.join("data", "bonus-questions.js"), out, "utf8");
-console.log(`Kész: ${nemIgaz.length} NEM igaz, ${tippelos.length} tippelős, ${kepes.length} képes (összesen ${bonusQuestions.length}).`);
+console.log(`Kész: ${nemIgaz.length} NEM igaz, ${tippelos.length} tippelős (összesen ${bonusQuestions.length}).`);
