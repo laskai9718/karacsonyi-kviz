@@ -138,6 +138,7 @@
     <section id="view-host-leaderboard" class="card hidden">
       <h2 id="lbTitle" style="text-align:center; font-size:2rem;">🏆 Aktuális állás</h2>
       <div id="leaderboardList" class="leaderboard"></div>
+      <div id="miniAwardsBar" class="mini-awards-bar hidden"></div>
       <div style="text-align:center; margin-top:20px;">
         <button id="btnNextQuestion" class="btn btn-gold" type="button">Következő kérdés ➡️</button>
         <button id="btnRestartGame" class="btn btn-green hidden" type="button">Új játék indítása 🔄</button>
@@ -202,7 +203,16 @@
         <h2 id="pFbTitle">Válasz elküldve!</h2>
         <p id="pFbSub" style="color:var(--muted); margin-top:8px; font-size:1.1rem;"></p>
       </div>
+
+      <div class="reaction-bar" id="playerReactionBar">
+        <button class="reaction-btn" type="button" data-reaction="🎄">🎄</button>
+        <button class="reaction-btn" type="button" data-reaction="👏">👏</button>
+        <button class="reaction-btn" type="button" data-reaction="😱">😱</button>
+        <button class="reaction-btn" type="button" data-reaction="🤣">🤣</button>
+      </div>
     </section>
   </div>
+
+  <div id="reactionLayer" class="reaction-layer" aria-hidden="true"></div>
 </body>
 </html>

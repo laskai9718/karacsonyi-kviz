@@ -1,6 +1,7 @@
 window.QuizHost = (() => {
   const allQuestions = window.QUIZ_QUESTIONS || [];
   const ROOM_PREFIX = 'xmas-kviz-2026-';
+  const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
   let activeQuestions = [];
   let peer = null;
   let roomCode = '';
@@ -80,6 +81,39 @@ window.QuizHost = (() => {
     });
   }
 
+  function spawnReactionBubble(emoji, name) {
+    const layer = document.getElementById('reactionLayer');
+    if (!layer) return;
+    const el = document.createElement('div');
+    el.className = 'reaction-bubble';
+    el.style.left = `${10 + Math.random() * 80}%`;
+    el.innerHTML = `${escapeHtml(emoji)} <span>${escapeHtml(name)}</span>`;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 2700);
+  }
+
+  function computeMiniAwards(list) {
+    const awards = [];
+    const correctPlayers = list.filter(p => p.lastPoints > 0);
+
+    if (correctPlayers.length > 0) {
+      const fastest = [...correctPlayers].sort((a, b) => (a.lastElapsed ?? 99) - (b.lastElapsed ?? 99))[0];
+      awards.push(`⚡ Villámkezű: ${fastest.name}`);
+
+      const clutch = [...correctPlayers].sort((a, b) => (b.lastElapsed ?? 0) - (a.lastElapsed ?? 0))[0];
+      if (clutch && clutch.peerId !== fastest.peerId && (clutch.lastElapsed ?? 0) >= 15) {
+        awards.push(`😅 Utolsó pillanatos: ${clutch.name}`);
+      }
+    }
+
+    const hotStreak = [...list].sort((a, b) => (b.streak || 0) - (a.streak || 0))[0];
+    if (hotStreak && (hotStreak.streak || 0) >= 2) {
+      awards.push(`🔥 Sorozatlövő (${hotStreak.streak}×): ${hotStreak.name}`);
+    }
+
+    return awards;
+  }
+
   function renderPlayers() {
     const list = Object.values(players);
     document.getElementById('playerCount').textContent = list.length;
@@ -105,6 +139,8 @@ window.QuizHost = (() => {
         score: 0,
         prevScore: 0,
         prevRank: null,
+        streak: 0,
+        lastElapsed: null,
         conn,
         answered: false,
         lastAnswer: null,
@@ -121,18 +157,26 @@ window.QuizHost = (() => {
       const q = activeQuestions[currentQIndex];
       if (!q) return;
       const elapsed = (Date.now() - questionStartTime) / 1000;
+      p.lastElapsed = elapsed;
       if (data.index === q.c) {
         const speedBonus = Math.max(0, Math.round((20 - elapsed) * 25));
         p.lastPoints = 500 + speedBonus;
         p.score += p.lastPoints;
+        p.streak = (p.streak || 0) + 1;
       } else {
         p.lastPoints = 0;
+        p.streak = 0;
       }
       updateAnsweredCount();
       conn.send({ type: 'ack' });
 
       const all = Object.values(players);
       if (all.length > 0 && all.every(x => x.answered)) endQuestion();
+    } else if (data.type === 'reaction') {
+      const p = players[conn.peer];
+      if (!p) return;
+      const emoji = ALLOWED_REACTIONS.includes(data.emoji) ? data.emoji : '🎄';
+      spawnReactionBubble(emoji, p.name);
     }
   }
 
@@ -148,6 +192,7 @@ window.QuizHost = (() => {
       p.answered = false;
       p.lastAnswer = null;
       p.lastPoints = 0;
+      p.lastElapsed = null;
     });
 
     document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${activeQuestions.length} kérdés`;
@@ -268,6 +313,13 @@ window.QuizHost = (() => {
       });
     });
 
+    const awardsBar = document.getElementById('miniAwardsBar');
+    if (awardsBar) {
+      const awards = computeMiniAwards(sorted);
+      awardsBar.innerHTML = awards.map(a => `<div class="mini-award-chip">${escapeHtml(a)}</div>`).join('');
+      awardsBar.classList.toggle('hidden', awards.length === 0);
+    }
+
     sorted.forEach((p, i) => {
       p.prevScore = p.score;
       p.prevRank = i + 1;
@@ -288,6 +340,8 @@ window.QuizHost = (() => {
       p.score = 0;
       p.prevScore = 0;
       p.prevRank = null;
+      p.streak = 0;
+      p.lastElapsed = null;
     });
     showQuestion();
   }

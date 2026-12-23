@@ -1,5 +1,6 @@
 window.QuizPlayer = (() => {
   const AVATAR_STORAGE_KEY = 'xmas_avatar_url';
+  const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
   let peer = null;
   let hostConn = null;
   let myAvatar = '🎅';
@@ -193,6 +194,20 @@ window.QuizPlayer = (() => {
         if (!hostConn || !hostConn.open) return;
         hostConn.send({ type: 'answer', index: parseInt(btn.dataset.ans, 10) });
         window.QuizAudio.tick();
+      });
+    });
+
+    let lastReactionAt = 0;
+    document.querySelectorAll('.reaction-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!hostConn || !hostConn.open) return;
+        const now = Date.now();
+        if (now - lastReactionAt < 1200) return;
+        const emoji = btn.dataset.reaction;
+        if (!ALLOWED_REACTIONS.includes(emoji)) return;
+        lastReactionAt = now;
+        hostConn.send({ type: 'reaction', emoji });
+        window.QuizAudio?.tick?.();
       });
     });
   }
