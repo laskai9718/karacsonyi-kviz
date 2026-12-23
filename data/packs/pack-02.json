@@ -1,22 +1,202 @@
 [
-  { "q": "Melyik országban eszik hagyományosan KFC-t sok család karácsonykor?", "a": ["Japán", "Brazília", "Görögország", "Írország"], "c": 0 },
-  { "q": "Mi a neve a hagyományos svéd karácsonyi svédasztalnak?", "a": ["Julbord", "Tapas", "Meze", "Dim sum"], "c": 0 },
-  { "q": "Melyik skandináv országban ünneplik december 13-án Szent Luca napját fényfelvonulással?", "a": ["Svédország", "Izland", "Görögország", "Portugália"], "c": 0 },
-  { "q": "Melyik országból származik a 'bûche de Noël' (fatörzstorta)?", "a": ["Franciaország", "Ausztria", "Lengyelország", "Dánia"], "c": 0 },
-  { "q": "Melyik olasz városban állította fel Szent Ferenc a hagyomány szerint az első élő betlehemet?", "a": ["Greccio", "Nápoly", "Milánó", "Verona"], "c": 0 },
-  { "q": "Melyik országban van hagyománya a 'Jólabókaflóð' (karácsonyi könyváradat) szokásának?", "a": ["Izland", "Kanada", "Új-Zéland", "Írország"], "c": 0 },
-  { "q": "Melyik régióban népszerű a 'Tió de Nadal' (karácsonyi rönk) népi játék?", "a": ["Katalónia", "Bajorország", "Skócia", "Flandria"], "c": 0 },
-  { "q": "Melyik országban adják át a legtöbb ajándékot vízkeresztkor a háromkirályokhoz kötve?", "a": ["Spanyolország", "Norvégia", "Finnország", "Dánia"], "c": 0 },
-  { "q": "Mi a neve a hagyományos brit karácsonyi pudingnak?", "a": ["Christmas pudding", "Panettone", "Stollen", "Baklava"], "c": 0 },
-  { "q": "Melyik országban hívják a Mikulást 'Babbo Natale'-nak?", "a": ["Olaszország", "Svédország", "Hollandia", "Lengyelország"], "c": 0 },
-  { "q": "Melyik országban hívják 'Sinterklaas'-nak a Mikulás-hagyomány egyik alakját?", "a": ["Hollandia", "Ausztria", "Horvátország", "Csehország"], "c": 0 },
-  { "q": "Melyik város híres a Christkindlesmarkt karácsonyi vásáráról?", "a": ["Nürnberg", "Brüsszel", "Dublin", "Lisszabon"], "c": 0 },
-  { "q": "Melyik országban esznek gyakran 'tamales'-t a karácsonyi ünnepek alatt?", "a": ["Mexikó", "Svédország", "Svájc", "Észtország"], "c": 0 },
-  { "q": "Melyik féltekén van nyár karácsonykor?", "a": ["Déli féltekén", "Északi féltekén", "Csak az Egyenlítőn", "Csak a sarkkörön"], "c": 0 },
-  { "q": "Melyik országban bontják ki sok helyen december 25-én reggel a zoknikból az ajándékokat?", "a": ["Egyesült Királyság", "Magyarország", "Ausztria", "Szlovákia"], "c": 0 },
-  { "q": "Mi a neve a lengyel szentesti vacsora (Wigilia) hagyományos ostyájának?", "a": ["Opłatek", "Pretzel", "Crepe", "Tortilla"], "c": 0 },
-  { "q": "Hány fogásból áll hagyományosan a lengyel Wigilia vacsora sok családnál?", "a": ["12", "3", "5", "7"], "c": 0 },
-  { "q": "Melyik országban népszerű a 'Pavlova' desszert a nyári karácsonyi asztalon?", "a": ["Ausztrália / Új-Zéland", "Finnország", "Lengyelország", "Kanada"], "c": 0 },
-  { "q": "Melyik német város híres a karácsonyi piramisairól és a szénbányász hagyományairól?", "a": ["Érchegység (Erzgebirge)", "Hamburg", "Bréma", "Hannover"], "c": 0 },
-  { "q": "Melyik országban terjedt el a 'las posadas' kilencnapos adventi felvonulás?", "a": ["Mexikó", "Japán", "Norvégia", "Írország"], "c": 0 }
+  {
+    "q": "Melyik országban eszik hagyományosan KFC-t sok család karácsonykor?",
+    "a": [
+      "Írország",
+      "Brazília",
+      "Görögország",
+      "Japán"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Mi a neve a hagyományos svéd karácsonyi svédasztalnak?",
+    "a": [
+      "Julbord",
+      "Dim sum",
+      "Tapas",
+      "Meze"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik skandináv országban ünneplik december 13-án Szent Luca napját fényfelvonulással?",
+    "a": [
+      "Portugália",
+      "Svédország",
+      "Izland",
+      "Görögország"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik országból származik a 'bûche de Noël' (fatörzstorta)?",
+    "a": [
+      "Franciaország",
+      "Dánia",
+      "Lengyelország",
+      "Ausztria"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik olasz városban állította fel Szent Ferenc a hagyomány szerint az első élő betlehemet?",
+    "a": [
+      "Greccio",
+      "Nápoly",
+      "Verona",
+      "Milánó"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik országban van hagyománya a 'Jólabókaflóð' (karácsonyi könyváradat) szokásának?",
+    "a": [
+      "Írország",
+      "Új-Zéland",
+      "Izland",
+      "Kanada"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik régióban népszerű a 'Tió de Nadal' (karácsonyi rönk) népi játék?",
+    "a": [
+      "Flandria",
+      "Katalónia",
+      "Bajorország",
+      "Skócia"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik országban adják át a legtöbb ajándékot vízkeresztkor a háromkirályokhoz kötve?",
+    "a": [
+      "Dánia",
+      "Finnország",
+      "Spanyolország",
+      "Norvégia"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Mi a neve a hagyományos brit karácsonyi pudingnak?",
+    "a": [
+      "Panettone",
+      "Stollen",
+      "Baklava",
+      "Christmas pudding"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik országban hívják a Mikulást 'Babbo Natale'-nak?",
+    "a": [
+      "Lengyelország",
+      "Olaszország",
+      "Hollandia",
+      "Svédország"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik országban hívják 'Sinterklaas'-nak a Mikulás-hagyomány egyik alakját?",
+    "a": [
+      "Hollandia",
+      "Csehország",
+      "Horvátország",
+      "Ausztria"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik város híres a Christkindlesmarkt karácsonyi vásáráról?",
+    "a": [
+      "Dublin",
+      "Nürnberg",
+      "Lisszabon",
+      "Brüsszel"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik országban esznek gyakran 'tamales'-t a karácsonyi ünnepek alatt?",
+    "a": [
+      "Mexikó",
+      "Svájc",
+      "Svédország",
+      "Észtország"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik féltekén van nyár karácsonykor?",
+    "a": [
+      "Csak az Egyenlítőn",
+      "Csak a sarkkörön",
+      "Déli féltekén",
+      "Északi féltekén"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik országban bontják ki sok helyen december 25-én reggel a zoknikból az ajándékokat?",
+    "a": [
+      "Ausztria",
+      "Szlovákia",
+      "Magyarország",
+      "Egyesült Királyság"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Mi a neve a lengyel szentesti vacsora (Wigilia) hagyományos ostyájának?",
+    "a": [
+      "Opłatek",
+      "Tortilla",
+      "Crepe",
+      "Pretzel"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Hány fogásból áll hagyományosan a lengyel Wigilia vacsora sok családnál?",
+    "a": [
+      "7",
+      "12",
+      "5",
+      "3"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik országban népszerű a 'Pavlova' desszert a nyári karácsonyi asztalon?",
+    "a": [
+      "Kanada",
+      "Ausztrália / Új-Zéland",
+      "Lengyelország",
+      "Finnország"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik német város híres a karácsonyi piramisairól és a szénbányász hagyományairól?",
+    "a": [
+      "Érchegység (Erzgebirge)",
+      "Hannover",
+      "Hamburg",
+      "Bréma"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik országban terjedt el a 'las posadas' kilencnapos adventi felvonulás?",
+    "a": [
+      "Mexikó",
+      "Japán",
+      "Írország",
+      "Norvégia"
+    ],
+    "c": 0
+  }
 ]

@@ -1,22 +1,202 @@
 [
-  { "q": "Ki írta a 'White Christmas' című dalt, amelyet Bing Crosby tett világhírűvé?", "a": ["Irving Berlin", "James Lord Pierpont", "Mel Tormé", "John Lennon"], "c": 0 },
-  { "q": "Melyik évben íródott a 'Csendes éj' (Stille Nacht) eredeti szövege és zenéje?", "a": ["1818", "1857", "1789", "1901"], "c": 0 },
-  { "q": "Melyik osztrák faluban hangzott el először a 'Csendes éj' gitárkísérettel?", "a": ["Oberndorf", "Hallstatt", "Salzburg", "Innsbruck"], "c": 0 },
-  { "q": "Ki énekelte a 'Happy Xmas (War Is Over)' című klasszikust?", "a": ["John Lennon és Yoko Ono", "Paul McCartney", "Elton John", "George Michael"], "c": 0 },
-  { "q": "Ki írta a 'Jingle Bells' szövegét és zenéjét 1857-ben?", "a": ["James Lord Pierpont", "Irving Berlin", "Franz Gruber", "Pjotr Csajkovszkij"], "c": 0 },
-  { "q": "Melyik énekesnő dala a 'Rockin' Around the Christmas Tree' (1958)?", "a": ["Brenda Lee", "Mariah Carey", "Kelly Clarkson", "Aretha Franklin"], "c": 0 },
-  { "q": "Kié a 'Driving Home for Christmas' című 1986-os sláger?", "a": ["Chris Rea", "Cliff Richard", "Bryan Adams", "Phil Collins"], "c": 0 },
-  { "q": "Melyik zenekar játszotta a 'Fairytale of New York' című dalt?", "a": ["The Pogues", "U2", "Coldplay", "Oasis"], "c": 0 },
-  { "q": "Melyik énekes tette híressé a 'Blue Christmas' rock and roll változatát?", "a": ["Elvis Presley", "Frank Sinatra", "Johnny Cash", "Chuck Berry"], "c": 0 },
-  { "q": "Ki énekelte a 'Santa Tell Me' című modern karácsonyi slágert?", "a": ["Ariana Grande", "Taylor Swift", "Dua Lipa", "Rihanna"], "c": 0 },
-  { "q": "Melyik dal kezdődik úgy, hogy 'Chestnuts roasting on an open fire'?", "a": ["The Christmas Song", "Winter Wonderland", "Silver Bells", "Frosty the Snowman"], "c": 0 },
-  { "q": "Ki írta a 'A kis gyufaárus lány' című téli-karácsonyi mesét?", "a": ["Hans Christian Andersen", "Grimm testvérek", "Charles Dickens", "Oscar Wilde"], "c": 0 },
-  { "q": "Melyik balettben szerepel a Cukortündér tánca?", "a": ["A diótörő", "Hattyúk tava", "Rómeó és Júlia", "Giselle"], "c": 0 },
-  { "q": "Ki írta az eredeti 'Diótörő és Egérkirály' című meseregényt (1816)?", "a": ["E. T. A. Hoffmann", "Johann Wolfgang von Goethe", "Charles Perrault", "Mark Twain"], "c": 0 },
-  { "q": "Hány szellem látogatja meg Ebenezer Scrooge-ot a Karácsonyi énekben (Marley-val együtt)?", "a": ["4", "3", "2", "5"], "c": 0 },
-  { "q": "Mi a neve Bob Cratchit beteg kisfiának a Karácsonyi énekben?", "a": ["Tiny Tim (Piciny Tim)", "Little Joe", "Young Jack", "Oliver"], "c": 0 },
-  { "q": "Melyik költő írta a 'Karácsony' című verset ('Száncsengő' / 'Adventi ének') helyett a híres 'Harangoznak' sort?", "a": ["Ady Endre", "Petőfi Sándor", "Arany János", "Radnóti Miklós"], "c": 0 },
-  { "q": "Melyik magyar költő írta a 'Száncsengő' című téli verset?", "a": ["Weöres Sándor", "József Attila", "Vörösmarty Mihály", "Pilinszky János"], "c": 0 },
-  { "q": "Kié a 'Merry Christmas Everyone' című 1985-ös sláger?", "a": ["Shakin' Stevens", "Rick Astley", "Rod Stewart", "Robbie Williams"], "c": 0 },
-  { "q": "Melyik énekes tette világhírűvé a 'Feliz Navidad' című dalt 1970-ben?", "a": ["José Feliciano", "Ricky Martin", "Enrique Iglesias", "Julio Iglesias"], "c": 0 }
+  {
+    "q": "Ki írta a 'White Christmas' című dalt, amelyet Bing Crosby tett világhírűvé?",
+    "a": [
+      "Mel Tormé",
+      "John Lennon",
+      "James Lord Pierpont",
+      "Irving Berlin"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik évben íródott a 'Csendes éj' (Stille Nacht) eredeti szövege és zenéje?",
+    "a": [
+      "1901",
+      "1789",
+      "1857",
+      "1818"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik osztrák faluban hangzott el először a 'Csendes éj' gitárkísérettel?",
+    "a": [
+      "Hallstatt",
+      "Innsbruck",
+      "Salzburg",
+      "Oberndorf"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Ki énekelte a 'Happy Xmas (War Is Over)' című klasszikust?",
+    "a": [
+      "George Michael",
+      "Elton John",
+      "John Lennon és Yoko Ono",
+      "Paul McCartney"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Ki írta a 'Jingle Bells' szövegét és zenéjét 1857-ben?",
+    "a": [
+      "Franz Gruber",
+      "Pjotr Csajkovszkij",
+      "James Lord Pierpont",
+      "Irving Berlin"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik énekesnő dala a 'Rockin' Around the Christmas Tree' (1958)?",
+    "a": [
+      "Brenda Lee",
+      "Mariah Carey",
+      "Kelly Clarkson",
+      "Aretha Franklin"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Kié a 'Driving Home for Christmas' című 1986-os sláger?",
+    "a": [
+      "Bryan Adams",
+      "Cliff Richard",
+      "Phil Collins",
+      "Chris Rea"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik zenekar játszotta a 'Fairytale of New York' című dalt?",
+    "a": [
+      "U2",
+      "The Pogues",
+      "Coldplay",
+      "Oasis"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik énekes tette híressé a 'Blue Christmas' rock and roll változatát?",
+    "a": [
+      "Elvis Presley",
+      "Johnny Cash",
+      "Frank Sinatra",
+      "Chuck Berry"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Ki énekelte a 'Santa Tell Me' című modern karácsonyi slágert?",
+    "a": [
+      "Rihanna",
+      "Taylor Swift",
+      "Dua Lipa",
+      "Ariana Grande"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik dal kezdődik úgy, hogy 'Chestnuts roasting on an open fire'?",
+    "a": [
+      "The Christmas Song",
+      "Winter Wonderland",
+      "Silver Bells",
+      "Frosty the Snowman"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Ki írta a 'A kis gyufaárus lány' című téli-karácsonyi mesét?",
+    "a": [
+      "Grimm testvérek",
+      "Oscar Wilde",
+      "Charles Dickens",
+      "Hans Christian Andersen"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik balettben szerepel a Cukortündér tánca?",
+    "a": [
+      "Hattyúk tava",
+      "Giselle",
+      "A diótörő",
+      "Rómeó és Júlia"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Ki írta az eredeti 'Diótörő és Egérkirály' című meseregényt (1816)?",
+    "a": [
+      "Charles Perrault",
+      "E. T. A. Hoffmann",
+      "Mark Twain",
+      "Johann Wolfgang von Goethe"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Hány szellem látogatja meg Ebenezer Scrooge-ot a Karácsonyi énekben (Marley-val együtt)?",
+    "a": [
+      "3",
+      "5",
+      "4",
+      "2"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Mi a neve Bob Cratchit beteg kisfiának a Karácsonyi énekben?",
+    "a": [
+      "Young Jack",
+      "Oliver",
+      "Little Joe",
+      "Tiny Tim (Piciny Tim)"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik költő írta a 'Karácsony' című verset ('Száncsengő' / 'Adventi ének') helyett a híres 'Harangoznak' sort?",
+    "a": [
+      "Radnóti Miklós",
+      "Arany János",
+      "Petőfi Sándor",
+      "Ady Endre"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik magyar költő írta a 'Száncsengő' című téli verset?",
+    "a": [
+      "Vörösmarty Mihály",
+      "Weöres Sándor",
+      "József Attila",
+      "Pilinszky János"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Kié a 'Merry Christmas Everyone' című 1985-ös sláger?",
+    "a": [
+      "Rick Astley",
+      "Rod Stewart",
+      "Robbie Williams",
+      "Shakin' Stevens"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik énekes tette világhírűvé a 'Feliz Navidad' című dalt 1970-ben?",
+    "a": [
+      "Julio Iglesias",
+      "Enrique Iglesias",
+      "Ricky Martin",
+      "José Feliciano"
+    ],
+    "c": 3
+  }
 ]

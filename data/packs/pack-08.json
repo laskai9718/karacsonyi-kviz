@@ -1,52 +1,502 @@
 [
-  { "q": "Melyik évben jelent meg a 'Reszkessetek, betörők! 2. – Elveszve New Yorkban'?", "a": ["1992", "1990", "1994", "1996"], "c": 0 },
-  { "q": "Ki alakítja a galambos hölgyet a Reszkessetek, betörők! 2. részében?", "a": ["Brenda Fricker", "Catherine O'Hara", "Meryl Streep", "Julie Andrews"], "c": 0 },
-  { "q": "Melyik játékboltba megy el Kevin a Reszkessetek, betörők! 2.-ben?", "a": ["Duncan's Toy Chest", "FAO Schwarz", "Hamleys", "Toys R Us"], "c": 0 },
-  { "q": "Melyik városban játszódik a 'Csoda a 34. utcában' (Miracle on 34th Street)?", "a": ["New York", "Chicago", "Boston", "London"], "c": 0 },
-  { "q": "Melyik nagyáruházhoz kötődik a 'Csoda a 34. utcában' című film?", "a": ["Macy's", "Harrods", "Bloomingdale's", "Selfridges"], "c": 0 },
-  { "q": "Melyik filmben játszik Arnold Schwarzenegger egy apát, aki Turbo Man figurát keres?", "a": ["Hull a pelyhes (Jingle All the Way)", "Télapu", "Karácsonyi vakáció", "Mi a manó?"], "c": 0 },
-  { "q": "Mi a neve a hőn áhított akciófigurának a Hull a pelyhes című filmben?", "a": ["Turbo Man", "Action Joe", "Space Ranger", "Power Kid"], "c": 0 },
-  { "q": "Melyik filmben mondja el Will Ferrell, hogy 'a legjobb módja a karácsonyi hangulat terjesztésének a hangos éneklés'?", "a": ["Mi a manó? (Elf)", "Polár expressz", "Grincs", "Klaus"], "c": 0 },
-  { "q": "Melyik négy fő élelmiszercsoportja van a manóknak a Mi a manó? című filmben?", "a": ["Cukorka, cukornád, cukorkukorica, szirup", "Alma, dió, méz, fahéj", "Csoki, keksz, tej, pillecukor", "Hó, jég, fenyő, csillag"], "c": 0 },
-  { "q": "Melyik filmben játszik Bill Murray egy cinikus tévéproducert, akit három szellem látogat meg?", "a": ["Szellemes karácsony (Scrooged)", "Karácsonyi ének", "Igazából szerelem", "Holiday"], "c": 0 },
-  { "q": "Melyik Tim Burton-filmben próbálja meg Jack Skellington átvenni a karácsonyt?", "a": ["Karácsonyi lidércnyomás", "Halott menyasszony", "Ollókezű Edward", "Beetlejuice"], "c": 0 },
-  { "q": "Mi a neve Jack Skellington kutyájának a Karácsonyi lidércnyomásban?", "a": ["Zero", "Max", "Rex", "Spike"], "c": 0 },
-  { "q": "Melyik filmben játszik Reese Witherspoon és Vince Vaughn, akik négy családi karácsonyra mennek?", "a": ["Négy karácsony", "Holiday", "Igazából szerelem", "Karácsonyi csere"], "c": 0 },
-  { "q": "Melyik évben jelent meg Mariah Carey 'All I Want for Christmas Is You' című dala?", "a": ["1994", "1991", "1998", "2001"], "c": 0 },
-  { "q": "Melyik dal kezdődik úgy: 'I don't want a lot for Christmas...'?", "a": ["All I Want for Christmas Is You", "Last Christmas", "Santa Tell Me", "Mistletoe"], "c": 0 },
-  { "q": "Melyik karácsonyi dalban szerepel a 'Dashing through the snow in a one-horse open sleigh' sor?", "a": ["Jingle Bells", "Sleigh Ride", "Winter Wonderland", "Silver Bells"], "c": 0 },
-  { "q": "Melyik dalban éneklik: 'City sidewalks, busy sidewalks, dressed in holiday style'?", "a": ["Silver Bells", "Deck the Halls", "Jingle Bell Rock", "Silent Night"], "c": 0 },
-  { "q": "Melyik énekesnő adta ki a 'Underneath the Tree' című népszerű karácsonyi dalt?", "a": ["Kelly Clarkson", "Katy Perry", "Taylor Swift", "Lady Gaga"], "c": 0 },
-  { "q": "Melyik együttes énekelte a 'Do They Know It's Christmas?' című jótékonysági dalt (1984)?", "a": ["Band Aid", "Queen", "ABBA", "Bee Gees"], "c": 0 },
-  { "q": "Melyik dal refrénjében szerepel a 'Fa-la-la-la-la, la-la-la-la'?", "a": ["Deck the Halls", "O Tannenbaum", "Joy to the World", "Jingle Bells"], "c": 0 },
-  { "q": "Melyik német karácsonyi dal címe jelenti azt, hogy 'Ó, fenyőfa'?", "a": ["O Tannenbaum", "Stille Nacht", "Kling Glöckchen", "Leise rieselt der Schnee"], "c": 0 },
-  { "q": "Melyik magyar karácsonyi dal kezdődik úgy: 'Kiskarácsony, nagykarácsony...'?", "a": ["Hagyományos magyar népének", "Mozart-dal", "Angol carol", "Francia bölcsődal"], "c": 0 },
-  { "q": "Melyik magyar karácsonyi dal kezdődik úgy: 'Ó, gyönyörűszép, titokzatos éj'?", "a": ["Gárdonyi Géza szövege", "Petőfi Sándor verse", "Ady Endre verse", "József Attila verse"], "c": 0 },
-  { "q": "Ki szerezte a 'Pásztorok, pásztorok' című ismert magyar karácsonyi éneket (gyűjtés/átdolgozás)?", "a": ["Hagyományos népének", "Bartók Béla saját dala", "Erkel Ferenc operája", "Kodály Zoltán balettje"], "c": 0 },
-  { "q": "Melyik országban van hagyománya a 'Krampusnacht' felvonulásnak december 5-én?", "a": ["Ausztria", "Spanyolország", "Egyesült Királyság", "Portugália"], "c": 0 },
-  { "q": "Melyik országban esznek hagyományosan sült pontyot burgonya-salátával szenteste?", "a": ["Csehország / Szlovákia", "Olaszország", "Spanyolország", "Franciaország"], "c": 0 },
-  { "q": "Melyik olasz karácsonyi sütemény alacsonyabb, laposabb és csillag alakú a panettonénál?", "a": ["Pandoro", "Cannoli", "Tiramisu", "Sfogliatella"], "c": 0 },
-  { "q": "Melyik országban teszik a gyerekek a cipőjükbe a sárgarépát a Mikulás lovának (Amerigo)?", "a": ["Hollandia", "Finnország", "Kanada", "Ausztrália"], "c": 0 },
-  { "q": "Melyik északi országban ünneplik a karácsonyt gyakran 'Jul' néven?", "a": ["Svédország / Norvégia / Dánia", "Olaszország", "Spanyolország", "Görögország"], "c": 0 },
-  { "q": "Melyik országban hagyomány a 'szalmakecske' (Julebukk / Julbock) dísz?", "a": ["Skandinávia", "Japán", "Mexikó", "Brazília"], "c": 0 },
-  { "q": "Melyik dél-amerikai országban sütnek gyakran 'Pan dulce'-t karácsonykor?", "a": ["Argentína", "Svédország", "Izland", "Lengyelország"], "c": 0 },
-  { "q": "Melyik országban népszerű karácsonykor a 'caga tió' mellett a 'caganer' figura a betlehemben?", "a": ["Katalónia (Spanyolország)", "Ausztria", "Németország", "Dánia"], "c": 0 },
-  { "q": "Melyik országban eszik hagyományosan a 'Seven Fishes' (Hét hal ünnepe) szentesti vacsorát?", "a": ["Olasz-amerikai hagyomány", "Norvég hagyomány", "Angol hagyomány", "Skót hagyomány"], "c": 0 },
-  { "q": "Melyik fűszerből készül a 'kardamom', amit gyakran használnak skandináv karácsonyi péksüteményekben?", "a": ["Gyömbérfélék családja", "Tölgyfa kérge", "Fenyőtű", "Csipkebogyó"], "c": 0 },
-  { "q": "Melyik édesség alapja a cukrozott tojásfehérje-hab, amit gyakran karácsonyfára is akasztanak?", "a": ["Habcsók", "Marcipán", "Grillázs", "Nugát"], "c": 0 },
-  { "q": "Melyik magyar karácsonyi sütemény nevében szerepel a 'guba' szó?", "a": ["Mákos guba", "Diós guba", "Csokis guba", "Almás guba"], "c": 0 },
-  { "q": "Melyik hagyományos magyar téli étel készül savanyú káposztából, darált húsból és rizsből?", "a": ["Töltött káposzta", "Halászlé", "Gulyás", "Pörkölt"], "c": 0 },
-  { "q": "Melyik magyar karácsonyi leves készül gyakran lencséből vagy babból egyes tájegységeken?", "a": ["Lencseleves / bableves", "Gyümölcsleves", "Paradicsomleves", "Frankfurti leves"], "c": 0 },
-  { "q": "Melyik hónapban van a leghidegebb átlaghőmérséklet Magyarországon általában?", "a": ["Január", "November", "December", "Március"], "c": 0 },
-  { "q": "Melyik téli sportban kell négyfős csapattal jégpályán csúsztatni a bobot?", "a": ["Bob", "Curling", "Biatlon", "Síugrás"], "c": 0 },
-  { "q": "Melyik téli sportágban kombinálják a sífutást és a síugrást?", "a": ["Északi összetett", "Műkorcsolya", "Szkeleton", "Rövidpályás gyorskorcsolya"], "c": 0 },
-  { "q": "Hány fokosnak kell lennie a levegőnek, hogy havazzon? (Elméleti felső határ gyakran)", "a": ["Kb. 0 °C vagy az alatt (ritkán kicsit felette)", "+15 °C", "+20 °C", "+10 °C"], "c": 0 },
-  { "q": "Mi a neve a téli reggeleken a fűszálakon megjelenő vékony, kristályos jégrétegnek?", "a": ["Dér", "Zápor", "Harmat", "Pára"], "c": 0 },
-  { "q": "Melyik bolygó látszik gyakran 'esthajnalcsillagként' a téli estéken is nagyon fényesen?", "a": ["Vénusz", "Mars", "Merkúr", "Neptunusz"], "c": 0 },
-  { "q": "Mi a neve a háromkirályok közül annak, aki a hagyomány szerint aranyat vitt?", "a": ["Gáspár (vagy Menyhért/Boldizsár)", "Péter", "Pál", "János"], "c": 0 },
-  { "q": "Melyik három ajándékot vitték a napkeleti bölcsek Jézusnak?", "a": ["Arany, tömjén, mirha", "Ezüst, gyémánt, bor", "Kenyér, só, méz", "Fűszer, selyem, gyapjú"], "c": 0 },
-  { "q": "Mi a neve a karácsonyi időszak előtti négyhetes előkészületnek?", "a": ["Advent", "Nagyböjt", "Pünkösd", "Farsang"], "c": 0 },
-  { "q": "Mit jelent a latin 'adventus' szó magyarul?", "a": ["Eljövetel", "Ajándék", "Fény", "Hóesés"], "c": 0 },
-  { "q": "Melyik magyar költő írta a 'Tél' vagy 'A téli esték' hangulatát idéző verseket?", "a": ["Petőfi Sándor", "Homérosz", "Shakespeare", "Dante"], "c": 0 },
-  { "q": "Melyik csillagászati esemény történik december 21–22. körül?", "a": ["Téli napforduló", "Tavaszi napéjegyenlőség", "Nyári napforduló", "Őszi napéjegyenlőség"], "c": 0 }
+  {
+    "q": "Melyik évben jelent meg a 'Reszkessetek, betörők! 2. – Elveszve New Yorkban'?",
+    "a": [
+      "1992",
+      "1994",
+      "1990",
+      "1996"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Ki alakítja a galambos hölgyet a Reszkessetek, betörők! 2. részében?",
+    "a": [
+      "Julie Andrews",
+      "Meryl Streep",
+      "Catherine O'Hara",
+      "Brenda Fricker"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik játékboltba megy el Kevin a Reszkessetek, betörők! 2.-ben?",
+    "a": [
+      "Toys R Us",
+      "FAO Schwarz",
+      "Duncan's Toy Chest",
+      "Hamleys"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik városban játszódik a 'Csoda a 34. utcában' (Miracle on 34th Street)?",
+    "a": [
+      "Chicago",
+      "Boston",
+      "New York",
+      "London"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik nagyáruházhoz kötődik a 'Csoda a 34. utcában' című film?",
+    "a": [
+      "Harrods",
+      "Selfridges",
+      "Macy's",
+      "Bloomingdale's"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik filmben játszik Arnold Schwarzenegger egy apát, aki Turbo Man figurát keres?",
+    "a": [
+      "Hull a pelyhes (Jingle All the Way)",
+      "Mi a manó?",
+      "Karácsonyi vakáció",
+      "Télapu"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Mi a neve a hőn áhított akciófigurának a Hull a pelyhes című filmben?",
+    "a": [
+      "Space Ranger",
+      "Turbo Man",
+      "Action Joe",
+      "Power Kid"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik filmben mondja el Will Ferrell, hogy 'a legjobb módja a karácsonyi hangulat terjesztésének a hangos éneklés'?",
+    "a": [
+      "Klaus",
+      "Grincs",
+      "Mi a manó? (Elf)",
+      "Polár expressz"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik négy fő élelmiszercsoportja van a manóknak a Mi a manó? című filmben?",
+    "a": [
+      "Csoki, keksz, tej, pillecukor",
+      "Hó, jég, fenyő, csillag",
+      "Alma, dió, méz, fahéj",
+      "Cukorka, cukornád, cukorkukorica, szirup"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik filmben játszik Bill Murray egy cinikus tévéproducert, akit három szellem látogat meg?",
+    "a": [
+      "Szellemes karácsony (Scrooged)",
+      "Igazából szerelem",
+      "Karácsonyi ének",
+      "Holiday"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik Tim Burton-filmben próbálja meg Jack Skellington átvenni a karácsonyt?",
+    "a": [
+      "Karácsonyi lidércnyomás",
+      "Ollókezű Edward",
+      "Beetlejuice",
+      "Halott menyasszony"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Mi a neve Jack Skellington kutyájának a Karácsonyi lidércnyomásban?",
+    "a": [
+      "Rex",
+      "Spike",
+      "Zero",
+      "Max"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik filmben játszik Reese Witherspoon és Vince Vaughn, akik négy családi karácsonyra mennek?",
+    "a": [
+      "Négy karácsony",
+      "Holiday",
+      "Karácsonyi csere",
+      "Igazából szerelem"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik évben jelent meg Mariah Carey 'All I Want for Christmas Is You' című dala?",
+    "a": [
+      "2001",
+      "1991",
+      "1998",
+      "1994"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik dal kezdődik úgy: 'I don't want a lot for Christmas...'?",
+    "a": [
+      "Mistletoe",
+      "Last Christmas",
+      "All I Want for Christmas Is You",
+      "Santa Tell Me"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik karácsonyi dalban szerepel a 'Dashing through the snow in a one-horse open sleigh' sor?",
+    "a": [
+      "Sleigh Ride",
+      "Silver Bells",
+      "Jingle Bells",
+      "Winter Wonderland"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik dalban éneklik: 'City sidewalks, busy sidewalks, dressed in holiday style'?",
+    "a": [
+      "Deck the Halls",
+      "Silver Bells",
+      "Silent Night",
+      "Jingle Bell Rock"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik énekesnő adta ki a 'Underneath the Tree' című népszerű karácsonyi dalt?",
+    "a": [
+      "Katy Perry",
+      "Taylor Swift",
+      "Lady Gaga",
+      "Kelly Clarkson"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik együttes énekelte a 'Do They Know It's Christmas?' című jótékonysági dalt (1984)?",
+    "a": [
+      "Bee Gees",
+      "Band Aid",
+      "ABBA",
+      "Queen"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik dal refrénjében szerepel a 'Fa-la-la-la-la, la-la-la-la'?",
+    "a": [
+      "Jingle Bells",
+      "O Tannenbaum",
+      "Deck the Halls",
+      "Joy to the World"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik német karácsonyi dal címe jelenti azt, hogy 'Ó, fenyőfa'?",
+    "a": [
+      "Leise rieselt der Schnee",
+      "O Tannenbaum",
+      "Stille Nacht",
+      "Kling Glöckchen"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik magyar karácsonyi dal kezdődik úgy: 'Kiskarácsony, nagykarácsony...'?",
+    "a": [
+      "Hagyományos magyar népének",
+      "Angol carol",
+      "Mozart-dal",
+      "Francia bölcsődal"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik magyar karácsonyi dal kezdődik úgy: 'Ó, gyönyörűszép, titokzatos éj'?",
+    "a": [
+      "Ady Endre verse",
+      "Petőfi Sándor verse",
+      "Gárdonyi Géza szövege",
+      "József Attila verse"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Ki szerezte a 'Pásztorok, pásztorok' című ismert magyar karácsonyi éneket (gyűjtés/átdolgozás)?",
+    "a": [
+      "Kodály Zoltán balettje",
+      "Bartók Béla saját dala",
+      "Erkel Ferenc operája",
+      "Hagyományos népének"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik országban van hagyománya a 'Krampusnacht' felvonulásnak december 5-én?",
+    "a": [
+      "Spanyolország",
+      "Egyesült Királyság",
+      "Portugália",
+      "Ausztria"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik országban esznek hagyományosan sült pontyot burgonya-salátával szenteste?",
+    "a": [
+      "Olaszország",
+      "Spanyolország",
+      "Csehország / Szlovákia",
+      "Franciaország"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik olasz karácsonyi sütemény alacsonyabb, laposabb és csillag alakú a panettonénál?",
+    "a": [
+      "Pandoro",
+      "Cannoli",
+      "Sfogliatella",
+      "Tiramisu"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik országban teszik a gyerekek a cipőjükbe a sárgarépát a Mikulás lovának (Amerigo)?",
+    "a": [
+      "Finnország",
+      "Kanada",
+      "Hollandia",
+      "Ausztrália"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik északi országban ünneplik a karácsonyt gyakran 'Jul' néven?",
+    "a": [
+      "Svédország / Norvégia / Dánia",
+      "Olaszország",
+      "Görögország",
+      "Spanyolország"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik országban hagyomány a 'szalmakecske' (Julebukk / Julbock) dísz?",
+    "a": [
+      "Japán",
+      "Brazília",
+      "Mexikó",
+      "Skandinávia"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik dél-amerikai országban sütnek gyakran 'Pan dulce'-t karácsonykor?",
+    "a": [
+      "Izland",
+      "Argentína",
+      "Lengyelország",
+      "Svédország"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik országban népszerű karácsonykor a 'caga tió' mellett a 'caganer' figura a betlehemben?",
+    "a": [
+      "Németország",
+      "Ausztria",
+      "Dánia",
+      "Katalónia (Spanyolország)"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik országban eszik hagyományosan a 'Seven Fishes' (Hét hal ünnepe) szentesti vacsorát?",
+    "a": [
+      "Angol hagyomány",
+      "Skót hagyomány",
+      "Olasz-amerikai hagyomány",
+      "Norvég hagyomány"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik fűszerből készül a 'kardamom', amit gyakran használnak skandináv karácsonyi péksüteményekben?",
+    "a": [
+      "Gyömbérfélék családja",
+      "Csipkebogyó",
+      "Tölgyfa kérge",
+      "Fenyőtű"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik édesség alapja a cukrozott tojásfehérje-hab, amit gyakran karácsonyfára is akasztanak?",
+    "a": [
+      "Habcsók",
+      "Marcipán",
+      "Nugát",
+      "Grillázs"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Melyik magyar karácsonyi sütemény nevében szerepel a 'guba' szó?",
+    "a": [
+      "Csokis guba",
+      "Almás guba",
+      "Mákos guba",
+      "Diós guba"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik hagyományos magyar téli étel készül savanyú káposztából, darált húsból és rizsből?",
+    "a": [
+      "Gulyás",
+      "Töltött káposzta",
+      "Pörkölt",
+      "Halászlé"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik magyar karácsonyi leves készül gyakran lencséből vagy babból egyes tájegységeken?",
+    "a": [
+      "Gyümölcsleves",
+      "Lencseleves / bableves",
+      "Frankfurti leves",
+      "Paradicsomleves"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik hónapban van a leghidegebb átlaghőmérséklet Magyarországon általában?",
+    "a": [
+      "Március",
+      "Január",
+      "December",
+      "November"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik téli sportban kell négyfős csapattal jégpályán csúsztatni a bobot?",
+    "a": [
+      "Curling",
+      "Bob",
+      "Biatlon",
+      "Síugrás"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik téli sportágban kombinálják a sífutást és a síugrást?",
+    "a": [
+      "Szkeleton",
+      "Rövidpályás gyorskorcsolya",
+      "Műkorcsolya",
+      "Északi összetett"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Hány fokosnak kell lennie a levegőnek, hogy havazzon? (Elméleti felső határ gyakran)",
+    "a": [
+      "+15 °C",
+      "+20 °C",
+      "+10 °C",
+      "Kb. 0 °C vagy az alatt (ritkán kicsit felette)"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Mi a neve a téli reggeleken a fűszálakon megjelenő vékony, kristályos jégrétegnek?",
+    "a": [
+      "Pára",
+      "Dér",
+      "Zápor",
+      "Harmat"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik bolygó látszik gyakran 'esthajnalcsillagként' a téli estéken is nagyon fényesen?",
+    "a": [
+      "Merkúr",
+      "Neptunusz",
+      "Vénusz",
+      "Mars"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Mi a neve a háromkirályok közül annak, aki a hagyomány szerint aranyat vitt?",
+    "a": [
+      "Pál",
+      "János",
+      "Péter",
+      "Gáspár (vagy Menyhért/Boldizsár)"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik három ajándékot vitték a napkeleti bölcsek Jézusnak?",
+    "a": [
+      "Ezüst, gyémánt, bor",
+      "Arany, tömjén, mirha",
+      "Kenyér, só, méz",
+      "Fűszer, selyem, gyapjú"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Mi a neve a karácsonyi időszak előtti négyhetes előkészületnek?",
+    "a": [
+      "Pünkösd",
+      "Nagyböjt",
+      "Advent",
+      "Farsang"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Mit jelent a latin 'adventus' szó magyarul?",
+    "a": [
+      "Ajándék",
+      "Eljövetel",
+      "Hóesés",
+      "Fény"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik magyar költő írta a 'Tél' vagy 'A téli esték' hangulatát idéző verseket?",
+    "a": [
+      "Dante",
+      "Petőfi Sándor",
+      "Homérosz",
+      "Shakespeare"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik csillagászati esemény történik december 21–22. körül?",
+    "a": [
+      "Őszi napéjegyenlőség",
+      "Nyári napforduló",
+      "Tavaszi napéjegyenlőség",
+      "Téli napforduló"
+    ],
+    "c": 3
+  }
 ]

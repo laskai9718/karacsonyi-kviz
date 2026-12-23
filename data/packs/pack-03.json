@@ -1,22 +1,202 @@
 [
-  { "q": "Melyik évben mutatták be a Reszkessetek, betörők! első részét?", "a": ["1990", "1988", "1992", "1995"], "c": 0 },
-  { "q": "Hogy hívják a két betörőt a Reszkessetek, betörők! filmekben?", "a": ["Harry és Marv", "Larry és Curly", "Tom és Jerry", "Hans és Franz"], "c": 0 },
-  { "q": "Melyik filmben mondja el a főszereplő: 'Keep the change, ya filthy animal'?", "a": ["Reszkessetek, betörők!", "Karácsonyi vakáció", "Mi a manó?", "Télapu"], "c": 0 },
-  { "q": "Ki alakítja Buddy-t, a manót a Mi a manó? (Elf) című filmben?", "a": ["Will Ferrell", "Jim Carrey", "Bill Murray", "Steve Carell"], "c": 0 },
-  { "q": "Melyik filmben kap el a család egy mókust a karácsonyfában?", "a": ["Karácsonyi vakáció", "Igazából szerelem", "Holiday", "Grincs"], "c": 0 },
-  { "q": "Ki játssza a Grincset a 2000-es élőszereplős filmben?", "a": ["Jim Carrey", "Benedict Cumberbatch", "Robin Williams", "Eddie Murphy"], "c": 0 },
-  { "q": "Melyik animációs filmben hangzik el a 'Hot Chocolate' dal a vonaton?", "a": ["Polár expressz", "Karácsonyi krónikák", "Klaus", "Arthur, a angyal"], "c": 0 },
-  { "q": "Ki játssza a Télapót a Netflixes Klaus című animációs filmben?", "a": ["J. K. Simmons", "Kurt Russell", "Tom Hanks", "Morgan Freeman"], "c": 0 },
-  { "q": "Melyik karácsonyi filmben szerepel egy idétlen postás, Jesper?", "a": ["Klaus", "Grincs", "Télapu", "A diótörő"], "c": 0 },
-  { "q": "Melyik filmben cserél lakást két nő az ünnepek alatt (Surrey és Los Angeles)?", "a": ["Holiday (Pihenés)", "Igazából szerelem", "Négy karácsony", "Karácsonyi csere"], "c": 0 },
-  { "q": "Ki alakítja a Télapót a Karácsonyi krónikák filmekben?", "a": ["Kurt Russell", "Tim Allen", "Alec Baldwin", "Mel Gibson"], "c": 0 },
-  { "q": "Melyik filmben válik Scott Calvin véletlenül Télapóvá a tetőről leesve?", "a": ["Télapu (The Santa Clause)", "Mi a manó?", "Die Hard", "Kiskarácsony mindenkié"], "c": 0 },
-  { "q": "Melyik filmben énekel Bill Nighy egy öreg rocksztárt karácsonykor?", "a": ["Igazából szerelem", "Holiday", "Karácsonyi ének", "A Grincs"], "c": 0 },
-  { "q": "Melyik klasszikus 1946-os filmben jelenik meg Clarence, a tanuló angyal?", "a": ["Az élet csodaszép", "Karácsonyi ének", "Csoda a 34. utcában", "Holiday Inn"], "c": 0 },
-  { "q": "Mi a neve a kutyának a Grincsben, akire agancsot kötnek?", "a": ["Max", "Rex", "Bolt", "Cooper"], "c": 0 },
-  { "q": "Melyik filmben játszódik a cselekmény a Nakatomi Plaza felhőkarcolóban karácsonyeste?", "a": ["Die Hard (Drágán add az életed)", "Reszkessetek, betörők!", "Krampusz", "Fekete karácsony"], "c": 0 },
-  { "q": "Melyik animációs rövidfilmben szerepel a Hóember és a kisfiú, aki repül vele?", "a": ["A Hóember (The Snowman)", "Frosty", "Olaf kalandja", "Jégkorszak"], "c": 0 },
-  { "q": "Hogy hívják a Jégvarázs filmek hóemberét?", "a": ["Olaf", "Sven", "Kristoff", "Hans"], "c": 0 },
-  { "q": "Melyik filmben próbálja Clark Griswold megnyerni a karácsonyi bónuszt?", "a": ["Karácsonyi vakáció", "Reszkessetek, betörők! 2.", "Télapu 2.", "Deck the Halls"], "c": 0 },
-  { "q": "Melyik karácsonyi filmben szerepel egy kis zöld szörnyeteg a bajor Alpokból?", "a": ["Krampusz", "Gremlins", "Yeti", "Gizmo"], "c": 0 }
+  {
+    "q": "Melyik évben mutatták be a Reszkessetek, betörők! első részét?",
+    "a": [
+      "1988",
+      "1995",
+      "1990",
+      "1992"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Hogy hívják a két betörőt a Reszkessetek, betörők! filmekben?",
+    "a": [
+      "Tom és Jerry",
+      "Harry és Marv",
+      "Larry és Curly",
+      "Hans és Franz"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik filmben mondja el a főszereplő: 'Keep the change, ya filthy animal'?",
+    "a": [
+      "Mi a manó?",
+      "Reszkessetek, betörők!",
+      "Télapu",
+      "Karácsonyi vakáció"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Ki alakítja Buddy-t, a manót a Mi a manó? (Elf) című filmben?",
+    "a": [
+      "Steve Carell",
+      "Will Ferrell",
+      "Jim Carrey",
+      "Bill Murray"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik filmben kap el a család egy mókust a karácsonyfában?",
+    "a": [
+      "Igazából szerelem",
+      "Karácsonyi vakáció",
+      "Grincs",
+      "Holiday"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Ki játssza a Grincset a 2000-es élőszereplős filmben?",
+    "a": [
+      "Eddie Murphy",
+      "Robin Williams",
+      "Benedict Cumberbatch",
+      "Jim Carrey"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik animációs filmben hangzik el a 'Hot Chocolate' dal a vonaton?",
+    "a": [
+      "Polár expressz",
+      "Karácsonyi krónikák",
+      "Klaus",
+      "Arthur, a angyal"
+    ],
+    "c": 0
+  },
+  {
+    "q": "Ki játssza a Télapót a Netflixes Klaus című animációs filmben?",
+    "a": [
+      "Morgan Freeman",
+      "J. K. Simmons",
+      "Tom Hanks",
+      "Kurt Russell"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik karácsonyi filmben szerepel egy idétlen postás, Jesper?",
+    "a": [
+      "A diótörő",
+      "Télapu",
+      "Grincs",
+      "Klaus"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik filmben cserél lakást két nő az ünnepek alatt (Surrey és Los Angeles)?",
+    "a": [
+      "Igazából szerelem",
+      "Karácsonyi csere",
+      "Négy karácsony",
+      "Holiday (Pihenés)"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Ki alakítja a Télapót a Karácsonyi krónikák filmekben?",
+    "a": [
+      "Tim Allen",
+      "Kurt Russell",
+      "Alec Baldwin",
+      "Mel Gibson"
+    ],
+    "c": 1
+  },
+  {
+    "q": "Melyik filmben válik Scott Calvin véletlenül Télapóvá a tetőről leesve?",
+    "a": [
+      "Mi a manó?",
+      "Die Hard",
+      "Kiskarácsony mindenkié",
+      "Télapu (The Santa Clause)"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik filmben énekel Bill Nighy egy öreg rocksztárt karácsonykor?",
+    "a": [
+      "Karácsonyi ének",
+      "A Grincs",
+      "Holiday",
+      "Igazából szerelem"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik klasszikus 1946-os filmben jelenik meg Clarence, a tanuló angyal?",
+    "a": [
+      "Holiday Inn",
+      "Csoda a 34. utcában",
+      "Az élet csodaszép",
+      "Karácsonyi ének"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Mi a neve a kutyának a Grincsben, akire agancsot kötnek?",
+    "a": [
+      "Cooper",
+      "Bolt",
+      "Max",
+      "Rex"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik filmben játszódik a cselekmény a Nakatomi Plaza felhőkarcolóban karácsonyeste?",
+    "a": [
+      "Fekete karácsony",
+      "Reszkessetek, betörők!",
+      "Die Hard (Drágán add az életed)",
+      "Krampusz"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik animációs rövidfilmben szerepel a Hóember és a kisfiú, aki repül vele?",
+    "a": [
+      "Olaf kalandja",
+      "Jégkorszak",
+      "A Hóember (The Snowman)",
+      "Frosty"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Hogy hívják a Jégvarázs filmek hóemberét?",
+    "a": [
+      "Sven",
+      "Hans",
+      "Kristoff",
+      "Olaf"
+    ],
+    "c": 3
+  },
+  {
+    "q": "Melyik filmben próbálja Clark Griswold megnyerni a karácsonyi bónuszt?",
+    "a": [
+      "Reszkessetek, betörők! 2.",
+      "Télapu 2.",
+      "Karácsonyi vakáció",
+      "Deck the Halls"
+    ],
+    "c": 2
+  },
+  {
+    "q": "Melyik karácsonyi filmben szerepel egy kis zöld szörnyeteg a bajor Alpokból?",
+    "a": [
+      "Yeti",
+      "Gremlins",
+      "Krampusz",
+      "Gizmo"
+    ],
+    "c": 2
+  }
 ]
