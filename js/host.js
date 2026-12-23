@@ -1,0 +1,202 @@
+window.QuizHost = (() => {
+  const questions = window.QUIZ_QUESTIONS;
+  const ROOM_PREFIX = 'xmas-kviz-2026-';
+  let peer = null;
+  let roomCode = '';
+  let players = {};
+  let currentQIndex = 0;
+  let timerInterval = null;
+  let timeLeft = 20;
+  let questionStartTime = 0;
+  let roundActive = false;
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function randomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  }
+
+  function broadcast(msg) {
+    Object.values(players).forEach(p => {
+      if (p.conn && p.conn.open) p.conn.send(msg);
+    });
+  }
+
+  function renderPlayers() {
+    const list = Object.values(players);
+    document.getElementById('playerCount').textContent = list.length;
+    document.getElementById('btnStartGame').disabled = list.length === 0;
+    document.getElementById('playersList').innerHTML = list
+      .map(p => `<div class="player-chip">${p.avatar} ${escapeHtml(p.name)}</div>`)
+      .join('');
+  }
+
+  function updateAnsweredCount() {
+    const list = Object.values(players);
+    const done = list.filter(p => p.answered).length;
+    document.getElementById('answeredCount').textContent = `Válaszolt: ${done} / ${list.length}`;
+  }
+
+  function handleMessage(conn, data) {
+    if (data.type === 'join') {
+      players[conn.peer] = {
+        name: (data.name || 'Játékos').slice(0, 16),
+        avatar: data.avatar || '🎅',
+        score: 0,
+        conn,
+        answered: false,
+        lastAnswer: null,
+        lastPoints: 0
+      };
+      window.QuizAudio.join();
+      renderPlayers();
+      conn.send({ type: 'joined', name: players[conn.peer].name });
+    } else if (data.type === 'answer' && roundActive) {
+      const p = players[conn.peer];
+      if (!p || p.answered) return;
+      p.answered = true;
+      p.lastAnswer = data.index;
+      const q = questions[currentQIndex];
+      const elapsed = (Date.now() - questionStartTime) / 1000;
+      if (data.index === q.c) {
+        const speedBonus = Math.max(0, Math.round((20 - elapsed) * 25));
+        p.lastPoints = 500 + speedBonus;
+        p.score += p.lastPoints;
+      } else {
+        p.lastPoints = 0;
+      }
+      updateAnsweredCount();
+      conn.send({ type: 'ack' });
+
+      const all = Object.values(players);
+      if (all.length > 0 && all.every(x => x.answered)) endQuestion();
+    }
+  }
+
+  function showQuestion() {
+    window.QuizApp.showView('host-question');
+    roundActive = true;
+    timeLeft = 20;
+    questionStartTime = Date.now();
+    const q = questions[currentQIndex];
+
+    Object.values(players).forEach(p => { p.answered = false; p.lastAnswer = null; p.lastPoints = 0; });
+
+    document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${questions.length} kérdés`;
+    document.getElementById('hostQuestionText').textContent = q.q;
+    document.getElementById('hostTimer').textContent = timeLeft;
+    document.getElementById('btnNextPhase').classList.add('hidden');
+    updateAnsweredCount();
+
+    document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
+      el.classList.remove('opt-dim', 'opt-correct');
+      el.querySelector('.opt-label').textContent = q.a[i];
+    });
+
+    broadcast({ type: 'question', num: currentQIndex + 1, total: questions.length });
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('hostTimer').textContent = timeLeft;
+      if (timeLeft <= 5 && timeLeft > 0) window.QuizAudio.tick();
+      if (timeLeft <= 0) endQuestion();
+    }, 1000);
+  }
+
+  function endQuestion() {
+    if (!roundActive) return;
+    roundActive = false;
+    clearInterval(timerInterval);
+
+    const q = questions[currentQIndex];
+    document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
+      if (i === q.c) el.classList.add('opt-correct');
+      else el.classList.add('opt-dim');
+    });
+
+    const sorted = Object.values(players).sort((a, b) => b.score - a.score);
+    sorted.forEach((p, idx) => {
+      if (p.conn && p.conn.open) {
+        p.conn.send({ type: 'result', correct: p.lastAnswer === q.c, points: p.lastPoints, total: p.score, rank: idx + 1 });
+      }
+    });
+
+    document.getElementById('btnNextPhase').classList.remove('hidden');
+    window.QuizAudio.correct();
+  }
+
+  function showLeaderboard() {
+    window.QuizApp.showView('host-leaderboard');
+    const sorted = Object.values(players).sort((a, b) => b.score - a.score);
+    const isFinal = currentQIndex >= questions.length - 1;
+
+    document.getElementById('lbTitle').textContent = isFinal ? '🎉 Végeredmény – Boldog Karácsonyt!' : '🏆 Aktuális állás';
+    document.getElementById('leaderboardList').innerHTML = sorted.map((p, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+      return `<div class="lb-row"><div>${medal} ${p.avatar} ${escapeHtml(p.name)}</div><div style="color:var(--gold);">${p.score} pont</div></div>`;
+    }).join('');
+
+    document.getElementById('btnNextQuestion').classList.toggle('hidden', isFinal);
+    document.getElementById('btnRestartGame').classList.toggle('hidden', !isFinal);
+
+    if (isFinal && typeof confetti === 'function') confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
+  }
+
+  function bindEvents() {
+    document.getElementById('btnToggleCustomQ').addEventListener('click', () => {
+      document.getElementById('customQForm').classList.toggle('hidden');
+    });
+
+    document.getElementById('btnAddCustomQ').addEventListener('click', () => {
+      const q = document.getElementById('cqText').value.trim();
+      const opts = ['cq0', 'cq1', 'cq2', 'cq3'].map(id => document.getElementById(id).value.trim());
+      const c = parseInt(document.getElementById('cqCorrect').value, 10);
+      if (!q || opts.some(x => !x)) return;
+      questions.push({ q, a: opts, c });
+      document.getElementById('qTotalCount').textContent = questions.length;
+      ['cqText', 'cq0', 'cq1', 'cq2', 'cq3'].forEach(id => { document.getElementById(id).value = ''; });
+      window.QuizAudio.join();
+    });
+
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      currentQIndex = 0;
+      Object.values(players).forEach(p => { p.score = 0; });
+      showQuestion();
+    });
+
+    document.getElementById('btnNextPhase').addEventListener('click', showLeaderboard);
+    document.getElementById('btnNextQuestion').addEventListener('click', () => { currentQIndex++; showQuestion(); });
+    document.getElementById('btnRestartGame').addEventListener('click', () => {
+      currentQIndex = 0;
+      Object.values(players).forEach(p => { p.score = 0; });
+      showQuestion();
+    });
+  }
+
+  function start() {
+    window.QuizApp.showView('host-lobby');
+    roomCode = randomCode();
+    players = {};
+    document.getElementById('hostRoomCode').textContent = roomCode;
+    document.getElementById('qTotalCount').textContent = questions.length;
+
+    const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+    document.getElementById('joinUrlText').textContent = joinUrl;
+    document.getElementById('qrcode').innerHTML = '';
+    new QRCode(document.getElementById('qrcode'), { text: joinUrl, width: 150, height: 150 });
+
+    peer = new Peer(ROOM_PREFIX + roomCode);
+    peer.on('open', () => { document.getElementById('hostStatus').textContent = '✅ Készen áll! Várjuk a játékosokat...'; });
+    peer.on('error', err => { document.getElementById('hostStatus').textContent = '⚠️ Hálózati hiba: ' + err.type; });
+    peer.on('connection', conn => {
+      conn.on('data', data => handleMessage(conn, data));
+      conn.on('close', () => { if (players[conn.peer]) { delete players[conn.peer]; renderPlayers(); } });
+    });
+  }
+
+  return { start, bindEvents, roomPrefix: ROOM_PREFIX };
+})();
