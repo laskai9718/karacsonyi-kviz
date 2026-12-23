@@ -241,3 +241,21 @@ select { padding: 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,
   width: 34px;
   height: 34px;
 }
+.landing-profile-bar {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.avatar-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}

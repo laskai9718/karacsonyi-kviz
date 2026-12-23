@@ -48,6 +48,11 @@
           <button id="btnPlayerMode" class="btn btn-green" type="button">Csatlakozás játékhoz</button>
         </div>
       </div>
+
+      <div id="landingProfileBar" class="landing-profile-bar hidden">
+        <img id="landingProfileImg" class="player-avatar-img hidden" alt="Profilkép" />
+        <span id="landingProfileText"></span>
+      </div>
     </section>
 
     <section id="view-host-lobby" class="card hidden">
@@ -66,6 +71,19 @@
           <h2 style="margin-bottom:8px;">Csatlakozott játékosok (<span id="playerCount">0</span>)</h2>
           <p style="color:var(--muted); font-size:0.95rem;">Olvassátok be a QR-kódot telefonnal, vagy adjátok meg a kódot!</p>
           <div id="playersList" class="players-list"></div>
+          <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label for="questionCountSelect" style="margin:0; color:var(--gold); font-weight:700;">
+              Kérdések száma a körben:
+            </label>
+            <select id="questionCountSelect">
+              <option value="10">10 kérdés</option>
+              <option value="15" selected>15 kérdés</option>
+              <option value="20">20 kérdés</option>
+              <option value="30">30 kérdés</option>
+              <option value="50">50 kérdés</option>
+              <option value="all">Összes (150)</option>
+            </select>
+          </div>
 
           <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
             <button id="btnStartGame" class="btn btn-gold" type="button" disabled>Játék indítása 🚀</button>
