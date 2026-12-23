@@ -1,6 +1,7 @@
 window.QuizHost = (() => {
-  const questions = window.QUIZ_QUESTIONS;
+  const allQuestions = window.QUIZ_QUESTIONS || [];
   const ROOM_PREFIX = 'xmas-kviz-2026-';
+  let activeQuestions = [];
   let peer = null;
   let roomCode = '';
   let players = {};
@@ -40,6 +41,37 @@ window.QuizHost = (() => {
   function randomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function syncQuestionCountOptions() {
+    const select = document.getElementById('questionCountSelect');
+    const totalEl = document.getElementById('qTotalCount');
+    if (totalEl) totalEl.textContent = allQuestions.length;
+    if (!select) return;
+
+    const allOpt = select.querySelector('option[value="all"]');
+    if (allOpt) allOpt.textContent = `Összes (${allQuestions.length})`;
+  }
+
+  function buildGameQuestions() {
+    const select = document.getElementById('questionCountSelect');
+    const rawVal = select ? select.value : '15';
+    const shuffled = shuffleArray(allQuestions);
+    if (rawVal === 'all') {
+      activeQuestions = shuffled;
+    } else {
+      const requested = Math.max(1, parseInt(rawVal, 10) || 15);
+      activeQuestions = shuffled.slice(0, Math.min(requested, shuffled.length));
+    }
   }
 
   function broadcast(msg) {
@@ -83,7 +115,8 @@ window.QuizHost = (() => {
       if (!p || p.answered) return;
       p.answered = true;
       p.lastAnswer = data.index;
-      const q = questions[currentQIndex];
+      const q = activeQuestions[currentQIndex];
+      if (!q) return;
       const elapsed = (Date.now() - questionStartTime) / 1000;
       if (data.index === q.c) {
         const speedBonus = Math.max(0, Math.round((20 - elapsed) * 25));
@@ -105,7 +138,8 @@ window.QuizHost = (() => {
     roundActive = true;
     timeLeft = 20;
     questionStartTime = Date.now();
-    const q = questions[currentQIndex];
+    const q = activeQuestions[currentQIndex];
+    if (!q) return;
 
     Object.values(players).forEach(p => {
       p.answered = false;
@@ -113,7 +147,7 @@ window.QuizHost = (() => {
       p.lastPoints = 0;
     });
 
-    document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${questions.length} kérdés`;
+    document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${activeQuestions.length} kérdés`;
     document.getElementById('hostQuestionText').textContent = q.q;
     document.getElementById('hostTimer').textContent = timeLeft;
     document.getElementById('btnNextPhase').classList.add('hidden');
@@ -124,7 +158,7 @@ window.QuizHost = (() => {
       el.querySelector('.opt-label').textContent = q.a[i];
     });
 
-    broadcast({ type: 'question', num: currentQIndex + 1, total: questions.length });
+    broadcast({ type: 'question', num: currentQIndex + 1, total: activeQuestions.length });
 
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -140,7 +174,9 @@ window.QuizHost = (() => {
     roundActive = false;
     clearInterval(timerInterval);
 
-    const q = questions[currentQIndex];
+    const q = activeQuestions[currentQIndex];
+    if (!q) return;
+
     document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
       if (i === q.c) el.classList.add('opt-correct');
       else el.classList.add('opt-dim');
@@ -166,7 +202,7 @@ window.QuizHost = (() => {
   function showLeaderboard() {
     window.QuizApp.showView('host-leaderboard');
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
-    const isFinal = currentQIndex >= questions.length - 1;
+    const isFinal = currentQIndex >= activeQuestions.length - 1;
 
     document.getElementById('lbTitle').textContent = isFinal
       ? '🎉 Végeredmény – Boldog Karácsonyt!'
@@ -184,6 +220,13 @@ window.QuizHost = (() => {
     }
   }
 
+  function startNewRun() {
+    buildGameQuestions();
+    currentQIndex = 0;
+    Object.values(players).forEach(p => { p.score = 0; });
+    showQuestion();
+  }
+
   function bindEvents() {
     document.getElementById('btnToggleCustomQ').addEventListener('click', () => {
       document.getElementById('customQForm').classList.toggle('hidden');
@@ -194,39 +237,36 @@ window.QuizHost = (() => {
       const opts = ['cq0', 'cq1', 'cq2', 'cq3'].map(id => document.getElementById(id).value.trim());
       const c = parseInt(document.getElementById('cqCorrect').value, 10);
       if (!q || opts.some(x => !x)) return;
-      questions.push({ q, a: opts, c });
-      document.getElementById('qTotalCount').textContent = questions.length;
+      allQuestions.push({ q, a: opts, c });
+      syncQuestionCountOptions();
       ['cqText', 'cq0', 'cq1', 'cq2', 'cq3'].forEach(id => { document.getElementById(id).value = ''; });
       window.QuizAudio.join();
     });
 
-    document.getElementById('btnStartGame').addEventListener('click', () => {
-      currentQIndex = 0;
-      Object.values(players).forEach(p => { p.score = 0; });
-      showQuestion();
-    });
-
+    document.getElementById('btnStartGame').addEventListener('click', startNewRun);
     document.getElementById('btnNextPhase').addEventListener('click', showLeaderboard);
-    document.getElementById('btnNextQuestion').addEventListener('click', () => { currentQIndex++; showQuestion(); });
-    document.getElementById('btnRestartGame').addEventListener('click', () => {
-      currentQIndex = 0;
-      Object.values(players).forEach(p => { p.score = 0; });
+    document.getElementById('btnNextQuestion').addEventListener('click', () => {
+      currentQIndex++;
       showQuestion();
     });
+    document.getElementById('btnRestartGame').addEventListener('click', startNewRun);
   }
 
   function start() {
     window.QuizApp.showView('host-lobby');
+    clearInterval(timerInterval);
+    roundActive = false;
     roomCode = randomCode();
     players = {};
+    syncQuestionCountOptions();
     document.getElementById('hostRoomCode').textContent = roomCode;
-    document.getElementById('qTotalCount').textContent = questions.length;
 
     const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
     document.getElementById('joinUrlText').textContent = joinUrl;
     document.getElementById('qrcode').innerHTML = '';
     new QRCode(document.getElementById('qrcode'), { text: joinUrl, width: 150, height: 150 });
 
+    if (peer) peer.destroy();
     peer = new Peer(ROOM_PREFIX + roomCode);
     peer.on('open', () => {
       document.getElementById('hostStatus').textContent = '✅ Készen áll! Várjuk a játékosokat...';
