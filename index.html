@@ -12,6 +12,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script defer src="./data/questions.js"></script>
+  <script defer src="./data/bonus-questions.js"></script>
   <script defer src="./js/audio.js"></script>
   <script defer src="./js/snow.js"></script>
   <script defer src="./js/host.js"></script>
@@ -136,6 +137,13 @@
         <div class="opt-box opt-3"><div class="opt-letter">D</div><div class="opt-label"></div></div>
       </div>
 
+      <div id="hostImageGrid" class="image-options-grid hidden">
+        <div class="img-opt-box opt-0"><span class="opt-letter">A</span><img alt="A opció" /></div>
+        <div class="img-opt-box opt-1"><span class="opt-letter">B</span><img alt="B opció" /></div>
+        <div class="img-opt-box opt-2"><span class="opt-letter">C</span><img alt="C opció" /></div>
+        <div class="img-opt-box opt-3"><span class="opt-letter">D</span><img alt="D opció" /></div>
+      </div>
+
       <div id="answeredChips" class="answered-chips"></div>
 
       <div style="text-align:center; margin-top:20px;">
@@ -209,6 +217,18 @@
           <button class="pad-btn opt-2" type="button" data-ans="2">C<span>Válasz</span></button>
           <button class="pad-btn opt-3" type="button" data-ans="3">D<span>Válasz</span></button>
         </div>
+      </div>
+
+      <div id="pEstimateBox" class="hidden" style="text-align:center; margin-top:16px;">
+        <p style="color:var(--gold); font-weight:700; font-size:1.1rem;" id="pEstLabel">Írj be egy számot!</p>
+        <input
+          type="number"
+          id="estimateInput"
+          inputmode="numeric"
+          placeholder="Pl. 8"
+          style="width:100%; padding:16px; border-radius:14px; font-size:1.4rem; text-align:center; margin:12px 0;"
+        />
+        <button id="btnSendEstimate" class="btn btn-gold" type="button" style="width:100%;">Tipp elküldése 🎯</button>
       </div>
 
       <div id="pFeedbackBox" class="status-banner hidden">

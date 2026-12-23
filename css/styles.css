@@ -610,3 +610,45 @@ select {
     opacity: 0;
   }
 }
+.negation-alert {
+  border: 3px solid #ef4444 !important;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+}
+
+.image-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.img-opt-box {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 4px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  aspect-ratio: 16 / 10;
+}
+
+.img-opt-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.img-opt-box .opt-letter {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+.img-opt-box.opt-correct {
+  border-color: var(--gold);
+}
+
+.img-opt-box.opt-dim {
+  opacity: 0.35;
+}

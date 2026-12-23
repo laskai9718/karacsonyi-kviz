@@ -17,6 +17,7 @@ window.QuizPlayer = (() => {
   let myName = '';
   let roundActiveFromHost = false;
   let answerSent = false;
+  let currentQuestionType = 'mcq';
 
   function isSafeImageDataUrl(url) {
     return typeof url === 'string' &&
@@ -63,15 +64,20 @@ window.QuizPlayer = (() => {
     });
   }
 
-  function setPadDisabled(disabled) {
+  function setInputDisabled(disabled) {
     document.querySelectorAll('.pad-btn').forEach(btn => {
       btn.disabled = disabled;
     });
+    const estInput = document.getElementById('estimateInput');
+    const estBtn = document.getElementById('btnSendEstimate');
+    if (estInput) estInput.disabled = disabled;
+    if (estBtn) estBtn.disabled = disabled;
   }
 
   function showSub(which) {
     document.getElementById('pWaitBox').classList.toggle('hidden', which !== 'wait');
     document.getElementById('pPadBox').classList.toggle('hidden', which !== 'pad');
+    document.getElementById('pEstimateBox')?.classList.toggle('hidden', which !== 'estimate');
     document.getElementById('pFeedbackBox').classList.toggle('hidden', which !== 'fb');
   }
 
@@ -84,7 +90,8 @@ window.QuizPlayer = (() => {
       myScore = Number(data.score) || 0;
       roundActiveFromHost = false;
       answerSent = false;
-      setPadDisabled(false);
+      currentQuestionType = 'mcq';
+      setInputDisabled(false);
       window.QuizApp.showView('player-play');
       const avatarHtml = renderAvatarHtml(myAvatar, myAvatarDataUrl, 'player-avatar-img');
       document.getElementById('pHeaderName').innerHTML = `${avatarHtml} ${escapeHtml(data.name)}`;
@@ -99,21 +106,41 @@ window.QuizPlayer = (() => {
     } else if (data.type === 'question') {
       roundActiveFromHost = true;
       answerSent = false;
-      setPadDisabled(false);
-      document.getElementById('pQLabel').textContent = `${data.num}. / ${data.total} kérdés – Válassz!`;
-      showSub('pad');
+      currentQuestionType = data.qType || 'mcq';
+      setInputDisabled(false);
+
+      if (currentQuestionType === 'estimate') {
+        const unitText = data.unit ? ` (${data.unit})` : '';
+        const estLabel = document.getElementById('pEstLabel');
+        const estInput = document.getElementById('estimateInput');
+        if (estLabel) {
+          estLabel.textContent = `${data.num}. / ${data.total} – Tippelj egy számot${unitText}!`;
+        }
+        if (estInput) {
+          estInput.value = '';
+          estInput.focus();
+        }
+        showSub('estimate');
+      } else {
+        const prefix = data.negation ? '⚠️ KIVÉTEL – ' : '';
+        document.getElementById('pQLabel').textContent =
+          `${prefix}${data.num}. / ${data.total} kérdés – Válassz!`;
+        showSub('pad');
+      }
     } else if (data.type === 'ack') {
       roundActiveFromHost = false;
       answerSent = true;
-      setPadDisabled(true);
+      setInputDisabled(true);
       document.getElementById('pFbEmoji').textContent = '✅';
-      document.getElementById('pFbTitle').textContent = 'Válasz rögzítve!';
+      document.getElementById('pFbTitle').textContent = currentQuestionType === 'estimate'
+        ? 'Tipp rögzítve!'
+        : 'Válasz rögzítve!';
       document.getElementById('pFbSub').textContent = 'Várjuk a többieket...';
       showSub('fb');
     } else if (data.type === 'result') {
       roundActiveFromHost = false;
       answerSent = true;
-      setPadDisabled(true);
+      setInputDisabled(true);
       myScore = Number(data.total) || 0;
       document.getElementById('pHeaderScore').textContent = `${myScore} pont`;
       if (data.correct) {
@@ -125,7 +152,10 @@ window.QuizPlayer = (() => {
         document.getElementById('pFbEmoji').textContent = '😅';
         document.getElementById('pFbTitle').textContent = 'Most nem talált';
       }
-      document.getElementById('pFbSub').textContent = `Jelenlegi helyezésed: ${data.rank}.`;
+      const targetInfo = data.qType === 'estimate' && data.target !== null && data.target !== undefined
+        ? ` Helyes tipp: ${data.target}${data.unit ? ` ${data.unit}` : ''}.`
+        : '';
+      document.getElementById('pFbSub').textContent = `Jelenlegi helyezésed: ${data.rank}.${targetInfo}`;
       showSub('fb');
     }
   }
@@ -207,7 +237,7 @@ window.QuizPlayer = (() => {
       myName = name;
       answerSent = false;
       roundActiveFromHost = false;
-      setPadDisabled(false);
+      setInputDisabled(false);
       errEl.textContent = 'Csatlakozás...';
 
       if (peer) peer.destroy();
@@ -228,7 +258,7 @@ window.QuizPlayer = (() => {
         hostConn.on('data', handleMessage);
         hostConn.on('close', () => {
           answerSent = false;
-          setPadDisabled(false);
+          setInputDisabled(false);
           roundActiveFromHost = false;
           errEl.textContent = 'Megszakadt a kapcsolat a szobával. Lépj be újra!';
         });
@@ -241,10 +271,30 @@ window.QuizPlayer = (() => {
       btn.addEventListener('click', () => {
         if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent) return;
         answerSent = true;
-        setPadDisabled(true);
+        setInputDisabled(true);
         hostConn.send({ type: 'answer', index: parseInt(btn.dataset.ans, 10) });
         window.QuizAudio?.tick?.();
       });
+    });
+
+    document.getElementById('btnSendEstimate')?.addEventListener('click', () => {
+      if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent) return;
+      const input = document.getElementById('estimateInput');
+      const raw = input ? input.value.trim() : '';
+      const numericValue = Number(raw);
+      if (raw === '' || !Number.isFinite(numericValue)) return;
+
+      answerSent = true;
+      setInputDisabled(true);
+      hostConn.send({ type: 'guess', value: numericValue });
+      window.QuizAudio?.tick?.();
+    });
+
+    document.getElementById('estimateInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnSendEstimate')?.click();
+      }
     });
 
     let lastReactionAt = 0;

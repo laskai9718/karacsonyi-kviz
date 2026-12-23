@@ -1,5 +1,8 @@
 window.QuizHost = (() => {
-  const allQuestions = window.QUIZ_QUESTIONS || [];
+  const allQuestions = [
+    ...(window.QUIZ_QUESTIONS || []),
+    ...(window.BONUS_QUESTIONS || [])
+  ];
   const ROOM_PREFIX = 'xmas-kviz-2026-';
   const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
   let activeQuestions = [];
@@ -59,6 +62,29 @@ window.QuizHost = (() => {
 
   function getJoinUrl() {
     return `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+  }
+
+  function getQuestionType(q) {
+    if (!q) return 'mcq';
+    if (q.type === 'estimate') return 'estimate';
+    if (q.type === 'image-mcq' && Array.isArray(q.images) && q.images.length === 4) return 'image-mcq';
+    return 'mcq';
+  }
+
+  function isNegationQuestion(q) {
+    if (!q || typeof q.q !== 'string') return false;
+    return /\b(nem igaz|hamis|nem tartozik|nem jellemző|kivétel)\b/i.test(q.q);
+  }
+
+  function preloadNextQuestionImages() {
+    const nextQ = activeQuestions[currentQIndex + 1];
+    if (!nextQ || !Array.isArray(nextQ.images)) return;
+    nextQ.images.forEach(src => {
+      if (typeof src === 'string' && src.trim()) {
+        const img = new Image();
+        img.src = src;
+      }
+    });
   }
 
   function isFinalQuestion() {
@@ -269,6 +295,7 @@ window.QuizHost = (() => {
           conn,
           answered: false,
           lastAnswer: null,
+          lastGuess: null,
           lastPoints: 0
         };
         players[conn.peer] = record;
@@ -285,12 +312,12 @@ window.QuizHost = (() => {
         rejoined
       });
     } else if (data.type === 'answer' && roundActive) {
+      const q = activeQuestions[currentQIndex];
+      if (!q || getQuestionType(q) === 'estimate') return;
       const p = players[conn.peer];
       if (!p || p.answered) return;
       p.answered = true;
       p.lastAnswer = data.index;
-      const q = activeQuestions[currentQIndex];
-      if (!q) return;
       const elapsed = (Date.now() - questionStartTime) / 1000;
       p.lastElapsed = elapsed;
       const multiplier = isFinalQuestion() ? 2 : 1;
@@ -304,6 +331,21 @@ window.QuizHost = (() => {
         p.lastPoints = 0;
         p.streak = 0;
       }
+      updateAnsweredCount();
+      conn.send({ type: 'ack' });
+
+      const all = Object.values(players);
+      if (all.length > 0 && all.every(x => x.answered)) endQuestion();
+    } else if (data.type === 'guess' && roundActive) {
+      const q = activeQuestions[currentQIndex];
+      if (!q || getQuestionType(q) !== 'estimate') return;
+      const p = players[conn.peer];
+      if (!p || p.answered) return;
+      const numericGuess = Number(data.value);
+      if (!Number.isFinite(numericGuess)) return;
+      p.answered = true;
+      p.lastGuess = numericGuess;
+      p.lastElapsed = (Date.now() - questionStartTime) / 1000;
       updateAnsweredCount();
       conn.send({ type: 'ack' });
 
@@ -328,26 +370,60 @@ window.QuizHost = (() => {
     const q = activeQuestions[currentQIndex];
     if (!q) return;
 
+    const qType = getQuestionType(q);
+    const negation = qType !== 'estimate' && isNegationQuestion(q);
+
     Object.values(players).forEach(p => {
       p.answered = false;
       p.lastAnswer = null;
+      p.lastGuess = null;
       p.lastPoints = 0;
       p.lastElapsed = null;
     });
 
     document.getElementById('finaleBanner')?.classList.toggle('hidden', !isFinalQuestion());
     document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${activeQuestions.length} kérdés`;
-    document.getElementById('hostQuestionText').textContent = q.q;
+
+    const qTextEl = document.getElementById('hostQuestionText');
+    qTextEl.textContent = negation ? `⚠️ KIVÉTEL – ${q.q}` : q.q;
+    qTextEl.classList.toggle('negation-alert', negation);
+
     document.getElementById('hostTimer').textContent = timeLeft;
     document.getElementById('btnNextPhase').classList.add('hidden');
     updateAnsweredCount();
 
-    document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
-      el.classList.remove('opt-dim', 'opt-correct');
-      el.querySelector('.opt-label').textContent = q.a[i];
-    });
+    const optionsGrid = document.getElementById('hostOptions');
+    const imageGrid = document.getElementById('hostImageGrid');
 
-    broadcast({ type: 'question', num: currentQIndex + 1, total: activeQuestions.length });
+    if (qType === 'image-mcq') {
+      optionsGrid?.classList.add('hidden');
+      imageGrid?.classList.remove('hidden');
+      document.querySelectorAll('#hostImageGrid .img-opt-box').forEach((el, i) => {
+        el.classList.remove('opt-dim', 'opt-correct');
+        const img = el.querySelector('img');
+        if (img) img.src = q.images[i] || '';
+      });
+      preloadNextQuestionImages();
+    } else if (qType === 'estimate') {
+      optionsGrid?.classList.add('hidden');
+      imageGrid?.classList.add('hidden');
+    } else {
+      imageGrid?.classList.add('hidden');
+      optionsGrid?.classList.remove('hidden');
+      document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
+        el.classList.remove('opt-dim', 'opt-correct');
+        el.querySelector('.opt-label').textContent = q.a[i];
+      });
+    }
+
+    broadcast({
+      type: 'question',
+      num: currentQIndex + 1,
+      total: activeQuestions.length,
+      qType,
+      negation,
+      unit: q.unit || ''
+    });
 
     timerInterval = setInterval(() => {
       timeLeft--;
@@ -355,6 +431,30 @@ window.QuizHost = (() => {
       if (timeLeft <= 5 && timeLeft > 0) window.QuizAudio.tick();
       if (timeLeft <= 0) endQuestion();
     }, 1000);
+  }
+
+  function scoreEstimateRound(q) {
+    const target = Number(q.target) || 0;
+    const multiplier = isFinalQuestion() ? 2 : 1;
+    const guesses = Object.values(players).filter(p => typeof p.lastGuess === 'number' && Number.isFinite(p.lastGuess));
+    if (guesses.length === 0) return target;
+
+    const minDiff = Math.min(...guesses.map(p => Math.abs(p.lastGuess - target)));
+    guesses.forEach(p => {
+      const diff = Math.abs(p.lastGuess - target);
+      if (diff === minDiff) {
+        const exactBonus = diff === 0 ? 350 : 0;
+        const speedBonus = Math.max(0, Math.round((20 - (p.lastElapsed ?? 20)) * 20));
+        p.lastPoints = (600 + exactBonus + speedBonus) * multiplier;
+        p.score += p.lastPoints;
+        p.streak = (p.streak || 0) + 1;
+        p.bestStreak = Math.max(p.bestStreak || 0, p.streak);
+      } else {
+        p.lastPoints = 0;
+        p.streak = 0;
+      }
+    });
+    return target;
   }
 
   function endQuestion() {
@@ -365,20 +465,40 @@ window.QuizHost = (() => {
     const q = activeQuestions[currentQIndex];
     if (!q) return;
 
-    document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
-      if (i === q.c) el.classList.add('opt-correct');
-      else el.classList.add('opt-dim');
-    });
+    const qType = getQuestionType(q);
+    let estimateTarget = null;
+
+    if (qType === 'image-mcq') {
+      document.querySelectorAll('#hostImageGrid .img-opt-box').forEach((el, i) => {
+        if (i === q.c) el.classList.add('opt-correct');
+        else el.classList.add('opt-dim');
+      });
+    } else if (qType === 'estimate') {
+      estimateTarget = scoreEstimateRound(q);
+      const unitText = q.unit ? ` ${q.unit}` : '';
+      const qTextEl = document.getElementById('hostQuestionText');
+      qTextEl.classList.remove('negation-alert');
+      qTextEl.textContent = `${q.q} — Helyes tipp: ${estimateTarget}${unitText}`;
+    } else {
+      document.querySelectorAll('#hostOptions .opt-box').forEach((el, i) => {
+        if (i === q.c) el.classList.add('opt-correct');
+        else el.classList.add('opt-dim');
+      });
+    }
 
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
     sorted.forEach((p, idx) => {
       if (p.conn && p.conn.open) {
+        const isCorrect = qType === 'estimate' ? p.lastPoints > 0 : p.lastAnswer === q.c;
         p.conn.send({
           type: 'result',
-          correct: p.lastAnswer === q.c,
+          qType,
+          correct: isCorrect,
           points: p.lastPoints,
           total: p.score,
-          rank: idx + 1
+          rank: idx + 1,
+          target: estimateTarget,
+          unit: q.unit || ''
         });
       }
     });
