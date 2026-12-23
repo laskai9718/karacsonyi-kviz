@@ -20,15 +20,19 @@ window.QuizHost = (() => {
     }[m]));
   }
 
-  function isSafeImageDataUrl(url) {
-    return typeof url === 'string' &&
-      url.length <= 260000 &&
-      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url);
+  function normalizeImageDataUrl(url) {
+    if (typeof url !== 'string') return null;
+    const cleaned = url.replace(/\s+/g, '');
+    if (cleaned.length > 450000) return null;
+    return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(cleaned)
+      ? cleaned
+      : null;
   }
 
   function renderAvatarBadge(player, className) {
-    if (isSafeImageDataUrl(player.avatarDataUrl)) {
-      return `<img src="${player.avatarDataUrl}" alt="${escapeHtml(player.name)}" class="${className}" />`;
+    const safeUrl = normalizeImageDataUrl(player.avatarDataUrl);
+    if (safeUrl) {
+      return `<img src="${safeUrl}" alt="${escapeHtml(player.name)}" class="${className}" />`;
     }
     return `<span>${escapeHtml(player.avatar || '🎅')}</span>`;
   }
@@ -64,7 +68,7 @@ window.QuizHost = (() => {
       players[conn.peer] = {
         name: (data.name || 'Játékos').slice(0, 16),
         avatar: data.avatar || '🎅',
-        avatarDataUrl: isSafeImageDataUrl(data.avatarDataUrl) ? data.avatarDataUrl : null,
+        avatarDataUrl: normalizeImageDataUrl(data.avatarDataUrl),
         score: 0,
         conn,
         answered: false,
