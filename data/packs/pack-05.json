@@ -1,0 +1,22 @@
+[
+  { "q": "Melyik csillagképben található az Orion-öv három egymás melletti fényes csillaga?", "a": ["Orion", "Nagy Medve", "Kassziopeia", "Hattyú"], "c": 0 },
+  { "q": "Mi a neve a Föld északi féltekéjén decemberben megfigyelhető egyik legerősebb meteorrajnak?", "a": ["Geminidák", "Perseidák", "Lyridák", "Eta Aquaridák"], "c": 0 },
+  { "q": "Melyik évszakban áll a Föld a legközelebb a Naphoz (perihélium) az év során?", "a": ["Télen (január elején)", "Nyáron (július elején)", "Tavasszal", "Ősszel"], "c": 0 },
+  { "q": "Miért fehér a hó a szemünk számára?", "a": ["Minden fényhullámhosszt visszaver és szór", "Fehér ásványi port tartalmaz", "A hidegtől kifehéredik a levegő", "Kék festékanyagot köt meg"], "c": 0 },
+  { "q": "Melyik gáz aránya a legnagyobb a Föld légkörében télen is?", "a": ["Nitrogén", "Oxigén", "Szén-dioxid", "Argon"], "c": 0 },
+  { "q": "Hány fokos szögben állnak egymáshoz képest egy jégkristály (hópehely) fő ágai?", "a": ["60 fok", "45 fok", "90 fok", "120 fok (három ág)"], "c": 0 },
+  { "q": "Melyik a legnagyobb szárazföldi ragadozó, amely az Északi-sarkvidéken él?", "a": ["Jegesmedve", "Sarki farkas", "Rozmár", "Pézsmatulok"], "c": 0 },
+  { "q": "Melyik évben jelent meg az első nyomtatott karácsonyi üdvözlőlap (Henry Cole)?", "a": ["1843", "1899", "1780", "1921"], "c": 0 },
+  { "q": "Mit szimbolizált eredetileg a fenyőfa örökzöld színe a téli ünnepekben?", "a": ["Az örök életet és a reményt", "A tengeri utazást", "A nyári aratást", "A királyi adót"], "c": 0 },
+  { "q": "Melyik városban található a híres, évente óriási gömböt leengedő szilveszteri tér (Times Square)?", "a": ["New York", "London", "Sydney", "Tokió"], "c": 0 },
+  { "q": "Melyik fűszer nyerhető egy örökzöld fa kérgéből?", "a": ["Fahéj", "Szegfűszeg", "Szerecsendió", "Vanília"], "c": 0 },
+  { "q": "Melyik karácsonyi fűszer egy trópusi virág bimbójának szárított változata?", "a": ["Szegfűszeg", "Fahéj", "Gyömbér", "Kardamom"], "c": 0 },
+  { "q": "Melyik fűszer származik a földi rizómából (gyöktörzsből)?", "a": ["Gyömbér", "Csillagánizs", "Szegfűszeg", "Babér"], "c": 0 },
+  { "q": "Melyik állat képes télen is fehérré változtatni a bundáját álcázásként?", "a": ["Sarki róka", "Barna medve", "Vaddisznó", "Borz"], "c": 0 },
+  { "q": "Melyik jelenséget hívják 'aurora borealis'-nak?", "a": ["Északi fény", "Déli szél", "Jégcsap", "Hóvihar"], "c": 0 },
+  { "q": "Mi a neve annak a jégből épített hagyományos eszkimó (inuit) menedéknek?", "a": ["Iglu", "Jurta", "Tipi", "Bungalo"], "c": 0 },
+  { "q": "Melyik színű fény törik meg legkönnyebben a légkörben, amikor a Nap télen alacsonyan áll?", "a": ["Vörös és narancs", "Ibolya", "Ultraibolya", "Zöld"], "c": 0 },
+  { "q": "Melyik magyar hegységben találhatók az ország legmagasabb téli sípályái (Kékestető)?", "a": ["Mátra", "Bükk", "Mecsek", "Pilis"], "c": 0 },
+  { "q": "Melyik évben rendezték meg az első téli olimpiai játékokat (Chamonix)?", "a": ["1924", "1900", "1936", "1952"], "c": 0 },
+  { "q": "Hány fokosnak kell lennie a víznek a fagyáshoz normál légnyomáson Fahrenheit-skálán?", "a": ["32 °F", "0 °F", "100 °F", "212 °F"], "c": 0 }
+]

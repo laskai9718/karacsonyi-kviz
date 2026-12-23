@@ -1,0 +1,22 @@
+[
+  { "q": "Melyik magyar népszokás során járnak házról házra pásztorok karácsonykor?", "a": ["Betlehemezés", "Kiszehajtás", "Regölés", "Pünkösdölés"], "c": 0 },
+  { "q": "Mi a hagyományos magyar karácsonyi halászlé két legismertebb iskolája?", "a": ["Bajai és szegedi", "Pesti és budai", "Győri és soproni", "Pécsi és mohácsi"], "c": 0 },
+  { "q": "Melyik fűszer adja a töltött káposzta jellegzetes karácsonyi ízét a pirospaprika mellett?", "a": ["Csombor / borsikafű", "Kardamom", "Ánizs", "Kurkuma"], "c": 0 },
+  { "q": "Melyik magyar sütemény készül hagyományosan diós és mákos tekercsként?", "a": ["Bejgli", "Krémes", "Dobostorta", "Somlói"], "c": 0 },
+  { "q": "Melyik népi szokás kapcsolódik december 27-éhez (János napjához) a borhoz?", "a": ["Borszentelés", "Szüreti felvonulás", "Pincehűtés", "Hordóégetés"], "c": 0 },
+  { "q": "Melyik magyar városban közlekedett először rendszeresen fényvillamos?", "a": ["Miskolc", "Szeged", "Debrecen", "Pécs"], "c": 0 },
+  { "q": "Mit jelent a magyar karácsonyi asztalon a 'fokhagyma és méz' párosa?", "a": ["Egészség és édes élet", "Bőség és utazás", "Szerencse a játékban", "Hosszú tél"], "c": 0 },
+  { "q": "Melyik magyar karácsonyi ének kezdődik úgy: 'Mennyből az angyal...'?", "a": ["Hagyományos magyar népének", "Angol carol", "Latin himnusz", "Olasz pásztordal"], "c": 0 },
+  { "q": "Melyik ünnepi sütemény tésztájába rejtenek régen pénzérmét a jósláshoz?", "a": ["Karácsonyi kalács / pogácsa", "Képviselőfánk", "Palacsinta", "Gundel"], "c": 0 },
+  { "q": "Melyik magyar karácsonyi étel alapja a mák, a kifli/zsemle és a vaníliás cukor?", "a": ["Mákos guba", "Rákóczi túrós", "Aranygaluska", "Lúdláb"], "c": 0 },
+  { "q": "Melyik magyar hagyomány szerint nem szabad felállni az ünnepi asztaltól étkezés közben?", "a": ["Hogy összetartó maradjon a család", "Hogy ne hűljön ki a leves", "Hogy gyorsabban jöjjön a Jézuska", "Hogy ne fogyjon el a bejgli"], "c": 0 },
+  { "q": "Mi a neve a magyar népi karácsonyi játékban a 'királyoknak'?", "a": ["Háromkirályok", "Négy évszak", "Két pásztor", "Öt angyal"], "c": 0 },
+  { "q": "Melyik magyar karácsonyi fogás készül gyakran aszalt szilvás mártással vagy káposztával?", "a": ["Töltött káposzta / vadhús", "Hortobágyi húsos palacsinta", "Brassói aprópecsenye", "Lecsó"], "c": 0 },
+  { "q": "Melyik napon van a magyar hagyományban 'aprószentek' napja?", "a": ["December 28.", "December 24.", "December 31.", "Január 6."], "c": 0 },
+  { "q": "Melyik magyar karácsonyi dísz volt régen ehető is a fán?", "a": ["Szaloncukor és alma", "Üveggömb", "Műanyag girland", "Horgolt csillag"], "c": 0 },
+  { "q": "Melyik fűszeres magyar sütemény készül gyakran mézzel, szegfűszeggel és fahéjjal?", "a": ["Mézeskalács", "Kókusztekercs", "Piskótatekercs", "Linzer"], "c": 0 },
+  { "q": "Melyik magyar ünnepi szokás a 'kántálás' lényege?", "a": ["Ünnepi énekekkel köszönteni a házat", "Hóembert építeni", "Fát ültetni", "Tüzet ugrani"], "c": 0 },
+  { "q": "Melyik magyar karácsonyi süteményben van baracklekvár, dió és csokoládémáz?", "a": ["Zserbó", "Kuglóf", "Vargabéles", "Túrógombóc"], "c": 0 },
+  { "q": "Melyik hónapban kezdődik Magyarországon az adventi időszak?", "a": ["November végén", "Október elején", "Január közepén", "Szeptember végén"], "c": 0 },
+  { "q": "Mi a neve a karácsonyi böjtös vacsora egyik tipikus magyar fogásának?", "a": ["Halászlé / mákos tészta", "Csülök pékné módra", "Rántott velő", "Pacalpörkölt"], "c": 0 }
+]
