@@ -1,4 +1,5 @@
 window.QuizPlayer = (() => {
+  const AVATAR_STORAGE_KEY = 'xmas_avatar_url';
   let peer = null;
   let hostConn = null;
   let myAvatar = '🎅';
@@ -6,11 +7,27 @@ window.QuizPlayer = (() => {
   let myScore = 0;
   let myName = '';
 
+  function isSafeImageDataUrl(url) {
+    return typeof url === 'string' &&
+      url.length <= 260000 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
   function renderAvatarHtml(avatar, avatarDataUrl, sizeClass = 'player-avatar-img') {
-    if (avatarDataUrl) {
+    if (isSafeImageDataUrl(avatarDataUrl)) {
       return `<img src="${avatarDataUrl}" alt="Profilkép" class="${sizeClass}" />`;
     }
-    return `<span>${avatar || '🎅'}</span>`;
+    return `<span>${escapeHtml(avatar || '🎅')}</span>`;
   }
 
   function compressImageFile(file, maxSize = 160, quality = 0.72) {
@@ -41,11 +58,15 @@ window.QuizPlayer = (() => {
     document.getElementById('pFeedbackBox').classList.toggle('hidden', which !== 'fb');
   }
 
+  function syncLandingProfile() {
+    window.QuizApp?.refreshLandingProfile?.();
+  }
+
   function handleMessage(data) {
     if (data.type === 'joined') {
       window.QuizApp.showView('player-play');
       const avatarHtml = renderAvatarHtml(myAvatar, myAvatarDataUrl, 'player-avatar-img');
-      document.getElementById('pHeaderName').innerHTML = `${avatarHtml} ${data.name}`;
+      document.getElementById('pHeaderName').innerHTML = `${avatarHtml} ${escapeHtml(data.name)}`;
       document.getElementById('pHeaderScore').textContent = '0 pont';
       showSub('wait');
     } else if (data.type === 'question') {
@@ -79,14 +100,26 @@ window.QuizPlayer = (() => {
     const clearBtn = document.getElementById('btnClearAvatar');
     const errEl = document.getElementById('joinError');
 
+    const savedImg = localStorage.getItem(AVATAR_STORAGE_KEY);
+    if (isSafeImageDataUrl(savedImg)) {
+      myAvatarDataUrl = savedImg;
+      document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+      previewEl.src = savedImg;
+      previewEl.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+    }
+
     document.querySelectorAll('.avatar-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
         myAvatar = btn.textContent;
         myAvatarDataUrl = null;
+        localStorage.removeItem(AVATAR_STORAGE_KEY);
+        previewEl.src = '';
         previewEl.classList.add('hidden');
         clearBtn.classList.add('hidden');
+        syncLandingProfile();
       });
     });
 
@@ -96,11 +129,13 @@ window.QuizPlayer = (() => {
 
     clearBtn.addEventListener('click', () => {
       myAvatarDataUrl = null;
+      localStorage.removeItem(AVATAR_STORAGE_KEY);
       fileInput.value = '';
       previewEl.src = '';
       previewEl.classList.add('hidden');
       clearBtn.classList.add('hidden');
       document.querySelector('.avatar-btn')?.classList.add('selected');
+      syncLandingProfile();
     });
 
     fileInput.addEventListener('change', async () => {
@@ -114,10 +149,12 @@ window.QuizPlayer = (() => {
           return;
         }
         myAvatarDataUrl = dataUrl;
+        localStorage.setItem(AVATAR_STORAGE_KEY, dataUrl);
         document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
         previewEl.src = dataUrl;
         previewEl.classList.remove('hidden');
         clearBtn.classList.remove('hidden');
+        syncLandingProfile();
       } catch {
         errEl.textContent = 'Nem sikerült beolvasni a képet.';
       }
@@ -134,9 +171,11 @@ window.QuizPlayer = (() => {
       myName = name;
       errEl.textContent = 'Csatlakozás...';
 
+      if (peer) peer.destroy();
       peer = new Peer();
       peer.on('open', () => {
-        hostConn = peer.connect(window.QuizHost.roomPrefix + code);
+        const prefix = window.QuizHost?.roomPrefix || 'xmas-kviz-2026-';
+        hostConn = peer.connect(prefix + code);
         hostConn.on('open', () => hostConn.send({
           type: 'join',
           name: myName,
