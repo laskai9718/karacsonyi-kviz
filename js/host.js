@@ -1,8 +1,7 @@
 window.QuizHost = (() => {
-  const allQuestions = [
-    ...(window.QUIZ_QUESTIONS || []),
-    ...(window.BONUS_QUESTIONS || [])
-  ];
+  const baseQuestions = window.QUIZ_QUESTIONS || [];
+  const bonusQuestions = window.BONUS_QUESTIONS || [];
+  const allQuestions = [...baseQuestions, ...bonusQuestions];
   const ROOM_PREFIX = 'xmas-kviz-2026-';
   const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
   let activeQuestions = [];
@@ -71,6 +70,29 @@ window.QuizHost = (() => {
     return 'mcq';
   }
 
+  function prepareQuestionForDisplay(q) {
+    const type = getQuestionType(q);
+    if (type === 'estimate') return { ...q };
+
+    const indices = [0, 1, 2, 3];
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+
+    const nextQ = { ...q };
+    if (Array.isArray(q.a) && q.a.length === 4) {
+      nextQ.a = indices.map(i => q.a[i]);
+    }
+    if (Array.isArray(q.images) && q.images.length === 4) {
+      nextQ.images = indices.map(i => q.images[i]);
+    }
+    if (typeof q.c === 'number') {
+      nextQ.c = indices.indexOf(q.c);
+    }
+    return nextQ;
+  }
+
   function isNegationQuestion(q) {
     if (!q || typeof q.q !== 'string') return false;
     return /\b(nem igaz|hamis|nem tartozik|nem jellemző|kivétel)\b/i.test(q.q);
@@ -129,13 +151,22 @@ window.QuizHost = (() => {
   function buildGameQuestions() {
     const select = document.getElementById('questionCountSelect');
     const rawVal = select ? select.value : '15';
-    const shuffled = shuffleArray(allQuestions);
+    const basePool = shuffleArray(baseQuestions);
+    const bonusPool = shuffleArray(bonusQuestions);
+
     if (rawVal === 'all') {
-      activeQuestions = shuffled;
-    } else {
-      const requested = Math.max(1, parseInt(rawVal, 10) || 15);
-      activeQuestions = shuffled.slice(0, Math.min(requested, shuffled.length));
+      activeQuestions = shuffleArray([...basePool, ...bonusPool]);
+      return;
     }
+
+    const requested = Math.max(1, parseInt(rawVal, 10) || 15);
+    const bonusCount = bonusPool.length > 0
+      ? Math.min(bonusPool.length, Math.max(1, Math.floor(requested / 4)))
+      : 0;
+    const pickedBonus = bonusPool.slice(0, bonusCount);
+    const pickedBase = basePool.slice(0, Math.max(0, requested - pickedBonus.length));
+
+    activeQuestions = shuffleArray([...pickedBase, ...pickedBonus]);
   }
 
   function broadcast(msg) {
@@ -367,8 +398,11 @@ window.QuizHost = (() => {
     roundActive = true;
     timeLeft = 20;
     questionStartTime = Date.now();
-    const q = activeQuestions[currentQIndex];
-    if (!q) return;
+    const rawQ = activeQuestions[currentQIndex];
+    if (!rawQ) return;
+
+    const q = prepareQuestionForDisplay(rawQ);
+    activeQuestions[currentQIndex] = q;
 
     const qType = getQuestionType(q);
     const negation = qType !== 'estimate' && isNegationQuestion(q);
@@ -669,7 +703,9 @@ window.QuizHost = (() => {
       const opts = ['cq0', 'cq1', 'cq2', 'cq3'].map(id => document.getElementById(id).value.trim());
       const c = parseInt(document.getElementById('cqCorrect').value, 10);
       if (!q || opts.some(x => !x)) return;
-      allQuestions.push({ q, a: opts, c });
+      const newQ = { q, a: opts, c };
+      baseQuestions.push(newQ);
+      allQuestions.push(newQ);
       syncQuestionCountOptions();
       ['cqText', 'cq0', 'cq1', 'cq2', 'cq3'].forEach(id => { document.getElementById(id).value = ''; });
       window.QuizAudio.join();
