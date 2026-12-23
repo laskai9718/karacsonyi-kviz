@@ -11,7 +11,26 @@ window.QuizHost = (() => {
   let roundActive = false;
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
+  function isSafeImageDataUrl(url) {
+    return typeof url === 'string' &&
+      url.length <= 260000 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url);
+  }
+
+  function renderAvatarBadge(player, className) {
+    if (isSafeImageDataUrl(player.avatarDataUrl)) {
+      return `<img src="${player.avatarDataUrl}" alt="${escapeHtml(player.name)}" class="${className}" />`;
+    }
+    return `<span>${escapeHtml(player.avatar || '🎅')}</span>`;
   }
 
   function randomCode() {
@@ -30,7 +49,7 @@ window.QuizHost = (() => {
     document.getElementById('playerCount').textContent = list.length;
     document.getElementById('btnStartGame').disabled = list.length === 0;
     document.getElementById('playersList').innerHTML = list
-      .map(p => `<div class="player-chip">${p.avatar} ${escapeHtml(p.name)}</div>`)
+      .map(p => `<div class="player-chip">${renderAvatarBadge(p, 'player-avatar-img')} ${escapeHtml(p.name)}</div>`)
       .join('');
   }
 
@@ -45,6 +64,7 @@ window.QuizHost = (() => {
       players[conn.peer] = {
         name: (data.name || 'Játékos').slice(0, 16),
         avatar: data.avatar || '🎅',
+        avatarDataUrl: isSafeImageDataUrl(data.avatarDataUrl) ? data.avatarDataUrl : null,
         score: 0,
         conn,
         answered: false,
@@ -83,7 +103,11 @@ window.QuizHost = (() => {
     questionStartTime = Date.now();
     const q = questions[currentQIndex];
 
-    Object.values(players).forEach(p => { p.answered = false; p.lastAnswer = null; p.lastPoints = 0; });
+    Object.values(players).forEach(p => {
+      p.answered = false;
+      p.lastAnswer = null;
+      p.lastPoints = 0;
+    });
 
     document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${questions.length} kérdés`;
     document.getElementById('hostQuestionText').textContent = q.q;
@@ -121,7 +145,13 @@ window.QuizHost = (() => {
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
     sorted.forEach((p, idx) => {
       if (p.conn && p.conn.open) {
-        p.conn.send({ type: 'result', correct: p.lastAnswer === q.c, points: p.lastPoints, total: p.score, rank: idx + 1 });
+        p.conn.send({
+          type: 'result',
+          correct: p.lastAnswer === q.c,
+          points: p.lastPoints,
+          total: p.score,
+          rank: idx + 1
+        });
       }
     });
 
@@ -134,16 +164,20 @@ window.QuizHost = (() => {
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
     const isFinal = currentQIndex >= questions.length - 1;
 
-    document.getElementById('lbTitle').textContent = isFinal ? '🎉 Végeredmény – Boldog Karácsonyt!' : '🏆 Aktuális állás';
+    document.getElementById('lbTitle').textContent = isFinal
+      ? '🎉 Végeredmény – Boldog Karácsonyt!'
+      : '🏆 Aktuális állás';
     document.getElementById('leaderboardList').innerHTML = sorted.map((p, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
-      return `<div class="lb-row"><div>${medal} ${p.avatar} ${escapeHtml(p.name)}</div><div style="color:var(--gold);">${p.score} pont</div></div>`;
+      return `<div class="lb-row"><div>${medal} ${renderAvatarBadge(p, 'lb-avatar-img')} ${escapeHtml(p.name)}</div><div style="color:var(--gold);">${p.score} pont</div></div>`;
     }).join('');
 
     document.getElementById('btnNextQuestion').classList.toggle('hidden', isFinal);
     document.getElementById('btnRestartGame').classList.toggle('hidden', !isFinal);
 
-    if (isFinal && typeof confetti === 'function') confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
+    if (isFinal && typeof confetti === 'function') {
+      confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
+    }
   }
 
   function bindEvents() {
@@ -190,11 +224,20 @@ window.QuizHost = (() => {
     new QRCode(document.getElementById('qrcode'), { text: joinUrl, width: 150, height: 150 });
 
     peer = new Peer(ROOM_PREFIX + roomCode);
-    peer.on('open', () => { document.getElementById('hostStatus').textContent = '✅ Készen áll! Várjuk a játékosokat...'; });
-    peer.on('error', err => { document.getElementById('hostStatus').textContent = '⚠️ Hálózati hiba: ' + err.type; });
+    peer.on('open', () => {
+      document.getElementById('hostStatus').textContent = '✅ Készen áll! Várjuk a játékosokat...';
+    });
+    peer.on('error', err => {
+      document.getElementById('hostStatus').textContent = '⚠️ Hálózati hiba: ' + err.type;
+    });
     peer.on('connection', conn => {
       conn.on('data', data => handleMessage(conn, data));
-      conn.on('close', () => { if (players[conn.peer]) { delete players[conn.peer]; renderPlayers(); } });
+      conn.on('close', () => {
+        if (players[conn.peer]) {
+          delete players[conn.peer];
+          renderPlayers();
+        }
+      });
     });
   }
 

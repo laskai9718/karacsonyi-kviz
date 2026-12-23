@@ -136,7 +136,7 @@
         <input type="text" id="playerName" maxlength="16" placeholder="Pl. Anna" />
       </div>
       <div class="form-group">
-        <label>Válassz avatart</label>
+        <label>Válassz avatart vagy tölts fel saját képet</label>
         <div class="avatars" id="avatarPicker">
           <button type="button" class="avatar-btn selected">🎅</button>
           <button type="button" class="avatar-btn">🤶</button>
@@ -144,6 +144,12 @@
           <button type="button" class="avatar-btn">⛄</button>
           <button type="button" class="avatar-btn">🧝</button>
           <button type="button" class="avatar-btn">🍪</button>
+        </div>
+        <div class="avatar-upload-row">
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+          <button type="button" id="btnUploadAvatar" class="btn btn-outline" style="padding:10px 14px; font-size:0.95rem;">📷 Saját kép</button>
+          <img id="avatarPreview" class="avatar-preview hidden" alt="Profilkép előnézet" />
+          <button type="button" id="btnClearAvatar" class="icon-btn hidden">Törlés</button>
         </div>
       </div>
       <button id="btnJoinRoom" class="btn btn-gold" type="button" style="width:100%;">Belépés 🎮</button>

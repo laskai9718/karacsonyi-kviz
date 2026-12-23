@@ -210,3 +210,34 @@ input[type="text"]:focus { outline: none; border-color: var(--gold); }
 .custom-q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 @media (max-width: 600px) { .custom-q-grid { grid-template-columns: 1fr; } }
 select { padding: 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: #0d2b21; color: #fff; font-size: 1rem; }
+.avatar-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.avatar-preview {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+  background: rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+.player-avatar-img,
+.lb-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  border: 1.5px solid var(--gold);
+}
+
+.lb-avatar-img {
+  width: 34px;
+  height: 34px;
+}
