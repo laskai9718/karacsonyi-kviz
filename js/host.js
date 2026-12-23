@@ -8,6 +8,9 @@ window.QuizHost = (() => {
   let players = {};
   let currentQIndex = 0;
   let timerInterval = null;
+  let revealTimeout = null;
+  let leaderboardInterval = null;
+  let leaderboardLeft = 15;
   let timeLeft = 20;
   let questionStartTime = 0;
   let roundActive = false;
@@ -56,6 +59,19 @@ window.QuizHost = (() => {
 
   function getJoinUrl() {
     return `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+  }
+
+  function isFinalQuestion() {
+    return activeQuestions.length > 0 && currentQIndex >= activeQuestions.length - 1;
+  }
+
+  function clearPhaseTimers() {
+    clearInterval(timerInterval);
+    clearTimeout(revealTimeout);
+    clearInterval(leaderboardInterval);
+    timerInterval = null;
+    revealTimeout = null;
+    leaderboardInterval = null;
   }
 
   function openQrModal() {
@@ -135,6 +151,68 @@ window.QuizHost = (() => {
     return awards;
   }
 
+  function renderAnsweredChips() {
+    const el = document.getElementById('answeredChips');
+    if (!el) return;
+    el.innerHTML = Object.values(players)
+      .map(p => `
+        <div class="ans-chip ${p.answered ? 'done' : ''}">
+          ${renderAvatarBadge(p, 'player-avatar-img')}
+          <span>${escapeHtml(p.name)}</span>
+          <span>${p.answered ? '✓' : '…'}</span>
+        </div>
+      `)
+      .join('');
+  }
+
+  function renderPodium(sorted) {
+    const box = document.getElementById('podiumBox');
+    if (!box) return;
+    const topThree = sorted.slice(0, 3);
+    if (topThree.length === 0) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+
+    const order = topThree.length >= 3
+      ? [topThree[1], topThree[0], topThree[2]]
+      : topThree;
+    const medals = { 0: '🥇', 1: '🥈', 2: '🥉' };
+
+    box.innerHTML = order.map(p => {
+      const place = sorted.indexOf(p);
+      return `
+        <div class="podium-card place-${place + 1}">
+          <div class="podium-medal">${medals[place] || ''}</div>
+          <div>${renderAvatarBadge(p, 'lb-avatar-img')}</div>
+          <div class="podium-name">${escapeHtml(p.name)}</div>
+          <div class="podium-score">${p.score} pont</div>
+        </div>
+      `;
+    }).join('');
+    box.classList.remove('hidden');
+  }
+
+  function renderFinalSummary(sorted) {
+    const box = document.getElementById('finalSummaryBox');
+    if (!box) return;
+    const pills = [];
+
+    const bestStreakPlayer = [...sorted].sort((a, b) => (b.bestStreak || 0) - (a.bestStreak || 0))[0];
+    if (bestStreakPlayer && (bestStreakPlayer.bestStreak || 0) >= 2) {
+      pills.push(`<div class="summary-pill">🔥 Legjobb sorozat: ${escapeHtml(bestStreakPlayer.name)} (${bestStreakPlayer.bestStreak}×)</div>`);
+    }
+
+    const biggestJumpPlayer = [...sorted].sort((a, b) => (b.maxRankGain || 0) - (a.maxRankGain || 0))[0];
+    if (biggestJumpPlayer && (biggestJumpPlayer.maxRankGain || 0) > 0) {
+      pills.push(`<div class="summary-pill">🚀 Legnagyobb ugrás: ${escapeHtml(biggestJumpPlayer.name)} (+${biggestJumpPlayer.maxRankGain} hely)</div>`);
+    }
+
+    box.innerHTML = pills.join('');
+    box.classList.toggle('hidden', pills.length === 0);
+  }
+
   function renderPlayers() {
     const list = Object.values(players);
     document.getElementById('playerCount').textContent = list.length;
@@ -148,6 +226,7 @@ window.QuizHost = (() => {
     const list = Object.values(players);
     const done = list.filter(p => p.answered).length;
     document.getElementById('answeredCount').textContent = `Válaszolt: ${done} / ${list.length}`;
+    renderAnsweredChips();
   }
 
   function handleMessage(conn, data) {
@@ -184,6 +263,8 @@ window.QuizHost = (() => {
           prevScore: 0,
           prevRank: null,
           streak: 0,
+          bestStreak: 0,
+          maxRankGain: 0,
           lastElapsed: null,
           conn,
           answered: false,
@@ -196,6 +277,7 @@ window.QuizHost = (() => {
       record.peerId = conn.peer;
       window.QuizAudio.join();
       renderPlayers();
+      if (gameStarted) renderAnsweredChips();
       conn.send({
         type: 'joined',
         name: record.name,
@@ -211,11 +293,13 @@ window.QuizHost = (() => {
       if (!q) return;
       const elapsed = (Date.now() - questionStartTime) / 1000;
       p.lastElapsed = elapsed;
+      const multiplier = isFinalQuestion() ? 2 : 1;
       if (data.index === q.c) {
         const speedBonus = Math.max(0, Math.round((20 - elapsed) * 25));
-        p.lastPoints = 500 + speedBonus;
+        p.lastPoints = (500 + speedBonus) * multiplier;
         p.score += p.lastPoints;
         p.streak = (p.streak || 0) + 1;
+        p.bestStreak = Math.max(p.bestStreak || 0, p.streak);
       } else {
         p.lastPoints = 0;
         p.streak = 0;
@@ -234,6 +318,7 @@ window.QuizHost = (() => {
   }
 
   function showQuestion() {
+    clearPhaseTimers();
     closeQrModal();
     gameStarted = true;
     window.QuizApp.showView('host-question');
@@ -250,6 +335,7 @@ window.QuizHost = (() => {
       p.lastElapsed = null;
     });
 
+    document.getElementById('finaleBanner')?.classList.toggle('hidden', !isFinalQuestion());
     document.getElementById('qProgress').textContent = `${currentQIndex + 1} / ${activeQuestions.length} kérdés`;
     document.getElementById('hostQuestionText').textContent = q.q;
     document.getElementById('hostTimer').textContent = timeLeft;
@@ -263,7 +349,6 @@ window.QuizHost = (() => {
 
     broadcast({ type: 'question', num: currentQIndex + 1, total: activeQuestions.length });
 
-    clearInterval(timerInterval);
     timerInterval = setInterval(() => {
       timeLeft--;
       document.getElementById('hostTimer').textContent = timeLeft;
@@ -300,9 +385,15 @@ window.QuizHost = (() => {
 
     document.getElementById('btnNextPhase').classList.remove('hidden');
     window.QuizAudio.correct();
+
+    clearTimeout(revealTimeout);
+    revealTimeout = setTimeout(() => {
+      showLeaderboard();
+    }, 1800);
   }
 
   function showLeaderboard() {
+    clearPhaseTimers();
     const listEl = document.getElementById('leaderboardList');
     const previousRects = new Map();
 
@@ -312,11 +403,18 @@ window.QuizHost = (() => {
 
     window.QuizApp.showView('host-leaderboard');
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
-    const isFinal = currentQIndex >= activeQuestions.length - 1;
+    const isFinal = isFinalQuestion();
 
     document.getElementById('lbTitle').textContent = isFinal
       ? '🎉 Végeredmény – Boldog Karácsonyt!'
       : '🏆 Aktuális állás';
+
+    if (isFinal) {
+      renderPodium(sorted);
+    } else {
+      const pod = document.getElementById('podiumBox');
+      if (pod) { pod.classList.add('hidden'); pod.innerHTML = ''; }
+    }
 
     listEl.innerHTML = sorted.map((p, i) => {
       const rank = i + 1;
@@ -376,19 +474,47 @@ window.QuizHost = (() => {
     }
 
     sorted.forEach((p, i) => {
+      const rank = i + 1;
+      const rankDiff = p.prevRank ? p.prevRank - rank : 0;
+      if (rankDiff > 0) p.maxRankGain = Math.max(p.maxRankGain || 0, rankDiff);
       p.prevScore = p.score;
-      p.prevRank = i + 1;
+      p.prevRank = rank;
     });
+
+    const summaryEl = document.getElementById('finalSummaryBox');
+    if (isFinal) {
+      renderFinalSummary(sorted);
+    } else if (summaryEl) {
+      summaryEl.classList.add('hidden');
+      summaryEl.innerHTML = '';
+    }
 
     document.getElementById('btnNextQuestion').classList.toggle('hidden', isFinal);
     document.getElementById('btnRestartGame').classList.toggle('hidden', !isFinal);
 
-    if (isFinal && typeof confetti === 'function') {
-      confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
+    const timerBadge = document.getElementById('lbAutoTimer');
+    if (isFinal) {
+      if (timerBadge) timerBadge.textContent = '🏁 Vége a körnek';
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
+      }
+    } else {
+      leaderboardLeft = 15;
+      if (timerBadge) timerBadge.textContent = `⏱️ Következő kérdés: ${leaderboardLeft} mp`;
+      leaderboardInterval = setInterval(() => {
+        leaderboardLeft--;
+        if (timerBadge) timerBadge.textContent = `⏱️ Következő kérdés: ${Math.max(0, leaderboardLeft)} mp`;
+        if (leaderboardLeft <= 0) {
+          clearInterval(leaderboardInterval);
+          currentQIndex++;
+          showQuestion();
+        }
+      }, 1000);
     }
   }
 
   function startNewRun() {
+    clearPhaseTimers();
     buildGameQuestions();
     currentQIndex = 0;
     Object.values(players).forEach(p => {
@@ -396,6 +522,8 @@ window.QuizHost = (() => {
       p.prevScore = 0;
       p.prevRank = null;
       p.streak = 0;
+      p.bestStreak = 0;
+      p.maxRankGain = 0;
       p.lastElapsed = null;
     });
     showQuestion();
@@ -437,10 +565,10 @@ window.QuizHost = (() => {
   }
 
   function start() {
+    clearPhaseTimers();
     closeQrModal();
     gameStarted = false;
     window.QuizApp.showView('host-lobby');
-    clearInterval(timerInterval);
     roundActive = false;
     roomCode = randomCode();
     players = {};
