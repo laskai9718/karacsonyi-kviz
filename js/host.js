@@ -98,10 +98,13 @@ window.QuizHost = (() => {
   function handleMessage(conn, data) {
     if (data.type === 'join') {
       players[conn.peer] = {
+        peerId: conn.peer,
         name: (data.name || 'Játékos').slice(0, 16),
         avatar: data.avatar || '🎅',
         avatarDataUrl: normalizeImageDataUrl(data.avatarDataUrl),
         score: 0,
+        prevScore: 0,
+        prevRank: null,
         conn,
         answered: false,
         lastAnswer: null,
@@ -200,6 +203,13 @@ window.QuizHost = (() => {
   }
 
   function showLeaderboard() {
+    const listEl = document.getElementById('leaderboardList');
+    const previousRects = new Map();
+
+    listEl.querySelectorAll('.lb-row[data-peer-id]').forEach(row => {
+      previousRects.set(row.dataset.peerId, row.getBoundingClientRect().top);
+    });
+
     window.QuizApp.showView('host-leaderboard');
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
     const isFinal = currentQIndex >= activeQuestions.length - 1;
@@ -207,10 +217,61 @@ window.QuizHost = (() => {
     document.getElementById('lbTitle').textContent = isFinal
       ? '🎉 Végeredmény – Boldog Karácsonyt!'
       : '🏆 Aktuális állás';
-    document.getElementById('leaderboardList').innerHTML = sorted.map((p, i) => {
-      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
-      return `<div class="lb-row"><div>${medal} ${renderAvatarBadge(p, 'lb-avatar-img')} ${escapeHtml(p.name)}</div><div style="color:var(--gold);">${p.score} pont</div></div>`;
+
+    listEl.innerHTML = sorted.map((p, i) => {
+      const rank = i + 1;
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${rank}.`;
+      const gained = Math.max(0, p.score - (p.prevScore ?? p.score));
+      const rankDiff = p.prevRank ? p.prevRank - rank : 0;
+      const overtook = rankDiff > 0;
+
+      const moveBadge = rankDiff > 0
+        ? `<span class="lb-rank-move up">▲ +${rankDiff}</span>`
+        : rankDiff < 0
+          ? `<span class="lb-rank-move down">▼ ${rankDiff}</span>`
+          : '';
+
+      const gainBadge = gained > 0
+        ? `<span class="lb-delta">+${gained} pont</span>`
+        : `<span class="lb-delta zero">+0 pont</span>`;
+
+      return `
+        <div class="lb-row ${overtook ? 'lb-overtake' : ''}" data-peer-id="${escapeHtml(p.peerId || p.name)}">
+          <div class="lb-meta">
+            <span>${medal}</span>
+            ${renderAvatarBadge(p, 'lb-avatar-img')}
+            <span>${escapeHtml(p.name)}</span>
+            ${moveBadge}
+          </div>
+          <div class="lb-meta">
+            ${gainBadge}
+            <strong style="color:var(--gold);">${p.score} pont</strong>
+          </div>
+        </div>
+      `;
     }).join('');
+
+    requestAnimationFrame(() => {
+      listEl.querySelectorAll('.lb-row[data-peer-id]').forEach(row => {
+        const id = row.dataset.peerId;
+        const prevTop = previousRects.get(id);
+        if (prevTop === undefined) return;
+        const nextTop = row.getBoundingClientRect().top;
+        const deltaY = prevTop - nextTop;
+        if (Math.abs(deltaY) < 2) return;
+
+        row.style.transition = 'none';
+        row.style.transform = `translateY(${deltaY}px)`;
+        row.getBoundingClientRect();
+        row.style.transition = '';
+        row.style.transform = '';
+      });
+    });
+
+    sorted.forEach((p, i) => {
+      p.prevScore = p.score;
+      p.prevRank = i + 1;
+    });
 
     document.getElementById('btnNextQuestion').classList.toggle('hidden', isFinal);
     document.getElementById('btnRestartGame').classList.toggle('hidden', !isFinal);
@@ -223,7 +284,11 @@ window.QuizHost = (() => {
   function startNewRun() {
     buildGameQuestions();
     currentQIndex = 0;
-    Object.values(players).forEach(p => { p.score = 0; });
+    Object.values(players).forEach(p => {
+      p.score = 0;
+      p.prevScore = 0;
+      p.prevRank = null;
+    });
     showQuestion();
   }
 

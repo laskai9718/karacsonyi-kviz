@@ -259,3 +259,49 @@ select { padding: 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,
   margin-top: 10px;
   flex-wrap: wrap;
 }
+.lb-row {
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), background 350ms ease, box-shadow 350ms ease;
+  will-change: transform;
+}
+
+.lb-row.lb-overtake {
+  background: rgba(255, 215, 100, 0.16);
+  box-shadow: 0 0 0 1px rgba(255, 215, 100, 0.45);
+}
+
+.lb-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-delta {
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.18);
+  color: #4ade80;
+}
+
+.lb-delta.zero {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+.lb-rank-move {
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.lb-rank-move.up {
+  background: rgba(74, 222, 128, 0.22);
+  color: #4ade80;
+}
+
+.lb-rank-move.down {
+  background: rgba(248, 113, 113, 0.2);
+  color: #f87171;
+}
