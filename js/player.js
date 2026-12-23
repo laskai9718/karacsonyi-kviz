@@ -16,6 +16,7 @@ window.QuizPlayer = (() => {
   let myScore = 0;
   let myName = '';
   let roundActiveFromHost = false;
+  let answerSent = false;
 
   function isSafeImageDataUrl(url) {
     return typeof url === 'string' &&
@@ -62,6 +63,12 @@ window.QuizPlayer = (() => {
     });
   }
 
+  function setPadDisabled(disabled) {
+    document.querySelectorAll('.pad-btn').forEach(btn => {
+      btn.disabled = disabled;
+    });
+  }
+
   function showSub(which) {
     document.getElementById('pWaitBox').classList.toggle('hidden', which !== 'wait');
     document.getElementById('pPadBox').classList.toggle('hidden', which !== 'pad');
@@ -76,6 +83,8 @@ window.QuizPlayer = (() => {
     if (data.type === 'joined') {
       myScore = Number(data.score) || 0;
       roundActiveFromHost = false;
+      answerSent = false;
+      setPadDisabled(false);
       window.QuizApp.showView('player-play');
       const avatarHtml = renderAvatarHtml(myAvatar, myAvatarDataUrl, 'player-avatar-img');
       document.getElementById('pHeaderName').innerHTML = `${avatarHtml} ${escapeHtml(data.name)}`;
@@ -89,24 +98,30 @@ window.QuizPlayer = (() => {
       showSub('wait');
     } else if (data.type === 'question') {
       roundActiveFromHost = true;
+      answerSent = false;
+      setPadDisabled(false);
       document.getElementById('pQLabel').textContent = `${data.num}. / ${data.total} kérdés – Válassz!`;
       showSub('pad');
     } else if (data.type === 'ack') {
       roundActiveFromHost = false;
+      answerSent = true;
+      setPadDisabled(true);
       document.getElementById('pFbEmoji').textContent = '✅';
       document.getElementById('pFbTitle').textContent = 'Válasz rögzítve!';
       document.getElementById('pFbSub').textContent = 'Várjuk a többieket...';
       showSub('fb');
     } else if (data.type === 'result') {
       roundActiveFromHost = false;
+      answerSent = true;
+      setPadDisabled(true);
       myScore = Number(data.total) || 0;
       document.getElementById('pHeaderScore').textContent = `${myScore} pont`;
       if (data.correct) {
-        window.QuizAudio.correct();
+        window.QuizAudio?.correct?.();
         document.getElementById('pFbEmoji').textContent = '🎉';
         document.getElementById('pFbTitle').textContent = `Helyes! +${data.points} pont`;
       } else {
-        window.QuizAudio.wrong();
+        window.QuizAudio?.wrong?.();
         document.getElementById('pFbEmoji').textContent = '😅';
         document.getElementById('pFbTitle').textContent = 'Most nem talált';
       }
@@ -190,6 +205,9 @@ window.QuizPlayer = (() => {
       if (!name) { errEl.textContent = 'Add meg a neved!'; return; }
 
       myName = name;
+      answerSent = false;
+      roundActiveFromHost = false;
+      setPadDisabled(false);
       errEl.textContent = 'Csatlakozás...';
 
       if (peer) peer.destroy();
@@ -197,14 +215,23 @@ window.QuizPlayer = (() => {
       peer.on('open', () => {
         const prefix = window.QuizHost?.roomPrefix || 'xmas-kviz-2026-';
         hostConn = peer.connect(prefix + code);
-        hostConn.on('open', () => hostConn.send({
-          type: 'join',
-          playerId: myPlayerId,
-          name: myName,
-          avatar: myAvatar,
-          avatarDataUrl: myAvatarDataUrl
-        }));
+        hostConn.on('open', () => {
+          errEl.textContent = '';
+          hostConn.send({
+            type: 'join',
+            playerId: myPlayerId,
+            name: myName,
+            avatar: myAvatar,
+            avatarDataUrl: myAvatarDataUrl
+          });
+        });
         hostConn.on('data', handleMessage);
+        hostConn.on('close', () => {
+          answerSent = false;
+          setPadDisabled(false);
+          roundActiveFromHost = false;
+          errEl.textContent = 'Megszakadt a kapcsolat a szobával. Lépj be újra!';
+        });
         hostConn.on('error', () => { errEl.textContent = 'Nem sikerült csatlakozni a szobához.'; });
       });
       peer.on('error', () => { errEl.textContent = 'Hiba történt. Ellenőrizd a kódot és a netet!'; });
@@ -212,9 +239,11 @@ window.QuizPlayer = (() => {
 
     document.querySelectorAll('.pad-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (!hostConn || !hostConn.open) return;
+        if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent) return;
+        answerSent = true;
+        setPadDisabled(true);
         hostConn.send({ type: 'answer', index: parseInt(btn.dataset.ans, 10) });
-        window.QuizAudio.tick();
+        window.QuizAudio?.tick?.();
       });
     });
 
