@@ -10,7 +10,7 @@ window.QuizHost = (() => {
   let timerInterval = null;
   let revealTimeout = null;
   let leaderboardInterval = null;
-  let leaderboardLeft = 15;
+  let leaderboardLeft = 10;
   let timeLeft = 20;
   let questionStartTime = 0;
   let roundActive = false;
