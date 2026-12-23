@@ -499,7 +499,7 @@ window.QuizHost = (() => {
         confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
       }
     } else {
-      leaderboardLeft = 15;
+      leaderboardLeft = 10;
       if (timerBadge) timerBadge.textContent = `⏱️ Következő kérdés: ${leaderboardLeft} mp`;
       leaderboardInterval = setInterval(() => {
         leaderboardLeft--;
