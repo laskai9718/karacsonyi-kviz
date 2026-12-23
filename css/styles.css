@@ -115,9 +115,57 @@ h1, h2 { font-family: 'Fraunces', serif; color: var(--cream); }
 @media (max-width: 780px) { .lobby-layout { grid-template-columns: 1fr; } }
 
 .room-code-box { text-align: center; background: rgba(0,0,0,0.28); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-.room-code { font-size: 3.2rem; font-weight: 800; letter-spacing: 0.2em; color: var(--gold); margin-top: 4px; }
+.room-code {
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-top: 4px;
+  cursor: pointer;
+  user-select: all;
+}
 #qrcode { display: flex; justify-content: center; background: #fff; padding: 12px; border-radius: 14px; width: fit-content; margin: 14px auto; }
 .join-url { font-size: 0.85rem; color: var(--muted); word-break: break-all; }
+
+.qr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5, 15, 12, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.qr-modal-card {
+  width: min(460px, 100%);
+  background: var(--bg-card);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.qr-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.qr-modal-canvas {
+  display: flex;
+  justify-content: center;
+  background: #fff;
+  padding: 16px;
+  border-radius: 18px;
+  width: fit-content;
+  margin: 16px auto;
+}
 
 .players-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; min-height: 64px; }
 .player-chip {

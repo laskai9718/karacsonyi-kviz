@@ -1,12 +1,21 @@
 window.QuizPlayer = (() => {
   const AVATAR_STORAGE_KEY = 'xmas_avatar_url';
+  const PLAYER_ID_KEY = 'xmas_player_id';
   const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
+
+  let myPlayerId = localStorage.getItem(PLAYER_ID_KEY);
+  if (!myPlayerId) {
+    myPlayerId = 'p_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(PLAYER_ID_KEY, myPlayerId);
+  }
+
   let peer = null;
   let hostConn = null;
   let myAvatar = '🎅';
   let myAvatarDataUrl = null;
   let myScore = 0;
   let myName = '';
+  let roundActiveFromHost = false;
 
   function isSafeImageDataUrl(url) {
     return typeof url === 'string' &&
@@ -65,21 +74,32 @@ window.QuizPlayer = (() => {
 
   function handleMessage(data) {
     if (data.type === 'joined') {
+      myScore = Number(data.score) || 0;
+      roundActiveFromHost = false;
       window.QuizApp.showView('player-play');
       const avatarHtml = renderAvatarHtml(myAvatar, myAvatarDataUrl, 'player-avatar-img');
       document.getElementById('pHeaderName').innerHTML = `${avatarHtml} ${escapeHtml(data.name)}`;
-      document.getElementById('pHeaderScore').textContent = '0 pont';
+      document.getElementById('pHeaderScore').textContent = `${myScore} pont`;
+      document.getElementById('pWaitTitle').textContent = data.rejoined
+        ? 'Újracsatlakoztál! 🔄'
+        : 'Sikeresen csatlakoztál!';
+      document.getElementById('pWaitSub').textContent = data.rejoined
+        ? `Pontjaid megmaradtak (${myScore} pont). Folytatjuk!`
+        : 'Nézd a TV-t, hamarosan indul a játék...';
       showSub('wait');
     } else if (data.type === 'question') {
+      roundActiveFromHost = true;
       document.getElementById('pQLabel').textContent = `${data.num}. / ${data.total} kérdés – Válassz!`;
       showSub('pad');
     } else if (data.type === 'ack') {
+      roundActiveFromHost = false;
       document.getElementById('pFbEmoji').textContent = '✅';
       document.getElementById('pFbTitle').textContent = 'Válasz rögzítve!';
       document.getElementById('pFbSub').textContent = 'Várjuk a többieket...';
       showSub('fb');
     } else if (data.type === 'result') {
-      myScore = data.total;
+      roundActiveFromHost = false;
+      myScore = Number(data.total) || 0;
       document.getElementById('pHeaderScore').textContent = `${myScore} pont`;
       if (data.correct) {
         window.QuizAudio.correct();
@@ -179,6 +199,7 @@ window.QuizPlayer = (() => {
         hostConn = peer.connect(prefix + code);
         hostConn.on('open', () => hostConn.send({
           type: 'join',
+          playerId: myPlayerId,
           name: myName,
           avatar: myAvatar,
           avatarDataUrl: myAvatarDataUrl

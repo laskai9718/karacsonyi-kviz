@@ -61,6 +61,11 @@
           <div class="room-code-box">
             <div style="color:var(--muted); font-weight:600;">SZOBAKÓD</div>
             <div id="hostRoomCode" class="room-code">----</div>
+            <div style="text-align:center; margin-bottom:14px;">
+            <button id="btnOpenQrModal" class="btn btn-outline" type="button" style="padding:10px 18px; font-size:0.95rem;">
+              🔍 Nagy QR-kód
+            </button>
+          </div>
             <div id="qrcode"></div>
             <div class="join-url" id="joinUrlText"></div>
           </div>
@@ -214,5 +219,16 @@
   </div>
 
   <div id="reactionLayer" class="reaction-layer" aria-hidden="true"></div>
+  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-modal-card">
+      <div class="qr-modal-head">
+        <h2 id="qrModalTitle">📱 Csatlakozás a kvízhez</h2>
+        <button id="btnCloseQrModal" class="icon-btn" type="button">✕ Bezárás</button>
+      </div>
+      <div id="qrModalCode" class="room-code">----</div>
+      <div id="qrModalCanvas" class="qr-modal-canvas"></div>
+      <div id="qrModalUrl" class="join-url"></div>
+    </div>
+  </div>
 </body>
 </html>

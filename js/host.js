@@ -11,6 +11,7 @@ window.QuizHost = (() => {
   let timeLeft = 20;
   let questionStartTime = 0;
   let roundActive = false;
+  let gameStarted = false;
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, m => ({
@@ -51,6 +52,26 @@ window.QuizHost = (() => {
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
+  }
+
+  function getJoinUrl() {
+    return `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+  }
+
+  function openQrModal() {
+    const modal = document.getElementById('qrModal');
+    if (!modal || !roomCode) return;
+    const joinUrl = getJoinUrl();
+    document.getElementById('qrModalCode').textContent = roomCode;
+    document.getElementById('qrModalUrl').textContent = joinUrl;
+    const canvas = document.getElementById('qrModalCanvas');
+    canvas.innerHTML = '';
+    new QRCode(canvas, { text: joinUrl, width: 260, height: 260 });
+    modal.classList.remove('hidden');
+  }
+
+  function closeQrModal() {
+    document.getElementById('qrModal')?.classList.add('hidden');
   }
 
   function syncQuestionCountOptions() {
@@ -131,24 +152,56 @@ window.QuizHost = (() => {
 
   function handleMessage(conn, data) {
     if (data.type === 'join') {
-      players[conn.peer] = {
-        peerId: conn.peer,
-        name: (data.name || 'Játékos').slice(0, 16),
-        avatar: data.avatar || '🎅',
-        avatarDataUrl: normalizeImageDataUrl(data.avatarDataUrl),
-        score: 0,
-        prevScore: 0,
-        prevRank: null,
-        streak: 0,
-        lastElapsed: null,
-        conn,
-        answered: false,
-        lastAnswer: null,
-        lastPoints: 0
-      };
+      const cleanName = (data.name || 'Játékos').slice(0, 16).trim() || 'Játékos';
+      const normName = cleanName.toLowerCase();
+      const existingKey = Object.keys(players).find(k => {
+        const ex = players[k];
+        return (data.playerId && ex.playerId === data.playerId) ||
+          ex.name.trim().toLowerCase() === normName;
+      });
+
+      let rejoined = false;
+      let record;
+
+      if (existingKey) {
+        rejoined = true;
+        record = players[existingKey];
+        if (existingKey !== conn.peer) delete players[existingKey];
+        record.conn = conn;
+        record.playerId = data.playerId || record.playerId;
+        record.name = cleanName;
+        record.avatar = data.avatar || record.avatar || '🎅';
+        record.avatarDataUrl = normalizeImageDataUrl(data.avatarDataUrl) || record.avatarDataUrl;
+        players[conn.peer] = record;
+      } else {
+        record = {
+          peerId: conn.peer,
+          playerId: data.playerId || null,
+          name: cleanName,
+          avatar: data.avatar || '🎅',
+          avatarDataUrl: normalizeImageDataUrl(data.avatarDataUrl),
+          score: 0,
+          prevScore: 0,
+          prevRank: null,
+          streak: 0,
+          lastElapsed: null,
+          conn,
+          answered: false,
+          lastAnswer: null,
+          lastPoints: 0
+        };
+        players[conn.peer] = record;
+      }
+
+      record.peerId = conn.peer;
       window.QuizAudio.join();
       renderPlayers();
-      conn.send({ type: 'joined', name: players[conn.peer].name });
+      conn.send({
+        type: 'joined',
+        name: record.name,
+        score: record.score,
+        rejoined
+      });
     } else if (data.type === 'answer' && roundActive) {
       const p = players[conn.peer];
       if (!p || p.answered) return;
@@ -181,6 +234,8 @@ window.QuizHost = (() => {
   }
 
   function showQuestion() {
+    closeQrModal();
+    gameStarted = true;
     window.QuizApp.showView('host-question');
     roundActive = true;
     timeLeft = 20;
@@ -347,6 +402,16 @@ window.QuizHost = (() => {
   }
 
   function bindEvents() {
+    document.getElementById('btnOpenQrModal')?.addEventListener('click', openQrModal);
+    document.getElementById('hostRoomCode')?.addEventListener('click', openQrModal);
+    document.getElementById('btnCloseQrModal')?.addEventListener('click', closeQrModal);
+    document.getElementById('qrModal')?.addEventListener('click', e => {
+      if (e.target.id === 'qrModal') closeQrModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeQrModal();
+    });
+
     document.getElementById('btnToggleCustomQ').addEventListener('click', () => {
       document.getElementById('customQForm').classList.toggle('hidden');
     });
@@ -372,6 +437,8 @@ window.QuizHost = (() => {
   }
 
   function start() {
+    closeQrModal();
+    gameStarted = false;
     window.QuizApp.showView('host-lobby');
     clearInterval(timerInterval);
     roundActive = false;
@@ -380,7 +447,7 @@ window.QuizHost = (() => {
     syncQuestionCountOptions();
     document.getElementById('hostRoomCode').textContent = roomCode;
 
-    const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+    const joinUrl = getJoinUrl();
     document.getElementById('joinUrlText').textContent = joinUrl;
     document.getElementById('qrcode').innerHTML = '';
     new QRCode(document.getElementById('qrcode'), { text: joinUrl, width: 150, height: 150 });
@@ -396,9 +463,12 @@ window.QuizHost = (() => {
     peer.on('connection', conn => {
       conn.on('data', data => handleMessage(conn, data));
       conn.on('close', () => {
-        if (players[conn.peer]) {
+        if (!players[conn.peer]) return;
+        if (!gameStarted) {
           delete players[conn.peer];
           renderPlayers();
+        } else {
+          players[conn.peer].conn = null;
         }
       });
     });
