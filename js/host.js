@@ -154,10 +154,27 @@ window.QuizHost = (() => {
     activeQuestions = shuffleArray([...pickedBase, ...pickedBonus]);
   }
 
+  function getRosterPayload() {
+    return Object.values(players).map(p => ({
+      id: p.rosterId,
+      name: p.name,
+      avatar: p.avatar || '🎅'
+    }));
+  }
+
   function broadcast(msg) {
     Object.values(players).forEach(p => {
       if (p.conn && p.conn.open) p.conn.send(msg);
     });
+  }
+
+  function broadcastRoster() {
+    broadcast({ type: 'roster', players: getRosterPayload() });
+  }
+
+  function findPlayerByRosterId(rosterId) {
+    if (!rosterId) return null;
+    return Object.values(players).find(p => p.rosterId === rosterId || p.peerId === rosterId) || null;
   }
 
   function spawnReactionBubble(emoji, name) {
@@ -197,13 +214,16 @@ window.QuizHost = (() => {
     const el = document.getElementById('answeredChips');
     if (!el) return;
     el.innerHTML = Object.values(players)
-      .map(p => `
-        <div class="ans-chip ${p.answered ? 'done' : ''}">
-          ${renderAvatarBadge(p, 'player-avatar-img')}
-          <span>${escapeHtml(p.name)}</span>
-          <span>${p.answered ? '✓' : '…'}</span>
-        </div>
-      `)
+      .map(p => {
+        const statusIcon = p.lockedOutForRound ? '🚫' : p.answered ? '✓' : '…';
+        return `
+          <div class="ans-chip ${p.answered || p.lockedOutForRound ? 'done' : ''}">
+            ${renderAvatarBadge(p, 'player-avatar-img')}
+            <span>${escapeHtml(p.name)}</span>
+            <span>${statusIcon}</span>
+          </div>
+        `;
+      })
       .join('');
   }
 
@@ -266,12 +286,21 @@ window.QuizHost = (() => {
 
   function updateAnsweredCount() {
     const list = Object.values(players);
-    const done = list.filter(p => p.answered).length;
+    const done = list.filter(p => p.answered || p.lockedOutForRound).length;
     document.getElementById('answeredCount').textContent = `Válaszolt: ${done} / ${list.length}`;
     renderAnsweredChips();
   }
 
+  function checkAllFinished() {
+    const all = Object.values(players);
+    if (all.length > 0 && all.every(x => x.answered || x.lockedOutForRound)) {
+      endQuestion();
+    }
+  }
+
   function handleMessage(conn, data) {
+    if (!data || typeof data !== 'object') return;
+
     if (data.type === 'join') {
       const cleanName = (data.name || 'Játékos').slice(0, 16).trim() || 'Játékos';
       const normName = cleanName.toLowerCase();
@@ -290,14 +319,17 @@ window.QuizHost = (() => {
         if (existingKey !== conn.peer) delete players[existingKey];
         record.conn = conn;
         record.playerId = data.playerId || record.playerId;
+        record.rosterId = record.playerId || conn.peer;
         record.name = cleanName;
         record.avatar = data.avatar || record.avatar || '🎅';
         record.avatarDataUrl = normalizeImageDataUrl(data.avatarDataUrl) || record.avatarDataUrl;
         players[conn.peer] = record;
       } else {
+        const rosterId = data.playerId || conn.peer;
         record = {
           peerId: conn.peer,
           playerId: data.playerId || null,
+          rosterId,
           name: cleanName,
           avatar: data.avatar || '🎅',
           avatarDataUrl: normalizeImageDataUrl(data.avatarDataUrl),
@@ -312,7 +344,12 @@ window.QuizHost = (() => {
           answered: false,
           lastAnswer: null,
           lastGuess: null,
-          lastPoints: 0
+          lastPoints: 0,
+          lastDoubled: false,
+          powerupsUsed: { double: false, lockout: false, fifty: false },
+          doubleArmed: false,
+          lockedOutForRound: false,
+          lockedOutByName: null
         };
         players[conn.peer] = record;
       }
@@ -321,25 +358,64 @@ window.QuizHost = (() => {
       window.QuizAudio.join();
       renderPlayers();
       if (gameStarted) renderAnsweredChips();
+      broadcastRoster();
       conn.send({
         type: 'joined',
         name: record.name,
         score: record.score,
-        rejoined
+        rejoined,
+        resetPowerups: !gameStarted,
+        powerupsUsed: record.powerupsUsed,
+        players: getRosterPayload()
       });
+    } else if (data.type === 'powerup' && roundActive) {
+      const p = players[conn.peer];
+      const q = activeQuestions[currentQIndex];
+      if (!p || !q || p.answered || p.lockedOutForRound) return;
+      if (!p.powerupsUsed) p.powerupsUsed = { double: false, lockout: false, fifty: false };
+
+      if (data.powerup === 'double') {
+        if (p.powerupsUsed.double || p.doubleArmed) return;
+        p.powerupsUsed.double = true;
+        p.doubleArmed = true;
+        conn.send({ type: 'powerup_ack', powerup: 'double' });
+      } else if (data.powerup === 'fifty') {
+        if (p.powerupsUsed.fifty || getQuestionType(q) !== 'mcq') return;
+        const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.c);
+        const removedIndices = shuffleArray(wrongIndices).slice(0, 2);
+        p.powerupsUsed.fifty = true;
+        conn.send({ type: 'powerup_ack', powerup: 'fifty', removedIndices });
+      } else if (data.powerup === 'lockout') {
+        if (p.powerupsUsed.lockout) return;
+        const target = findPlayerByRosterId(data.targetPlayerId);
+        if (!target || target.peerId === p.peerId || target.answered) return;
+        p.powerupsUsed.lockout = true;
+        target.lockedOutForRound = true;
+        target.lockedOutByName = p.name;
+        target.doubleArmed = false;
+        conn.send({ type: 'powerup_ack', powerup: 'lockout' });
+        if (target.conn && target.conn.open) {
+          target.conn.send({ type: 'locked_out', byName: p.name });
+        }
+        updateAnsweredCount();
+        checkAllFinished();
+      }
     } else if (data.type === 'answer' && roundActive) {
       const q = activeQuestions[currentQIndex];
       if (!q || getQuestionType(q) === 'estimate') return;
       const p = players[conn.peer];
-      if (!p || p.answered) return;
+      if (!p || p.answered || p.lockedOutForRound) return;
       p.answered = true;
       p.lastAnswer = data.index;
       const elapsed = (Date.now() - questionStartTime) / 1000;
       p.lastElapsed = elapsed;
-      const multiplier = isFinalQuestion() ? 2 : 1;
+      const finaleMultiplier = isFinalQuestion() ? 2 : 1;
+      const personalMultiplier = p.doubleArmed ? 2 : 1;
+      p.lastDoubled = Boolean(p.doubleArmed);
+      p.doubleArmed = false;
       if (data.index === q.c) {
         const speedBonus = Math.max(0, Math.round((20 - elapsed) * 25));
-        p.lastPoints = (500 + speedBonus) * multiplier;
+        p.lastPoints = (500 + speedBonus) * finaleMultiplier * personalMultiplier;
         p.score += p.lastPoints;
         p.streak = (p.streak || 0) + 1;
         p.bestStreak = Math.max(p.bestStreak || 0, p.streak);
@@ -349,14 +425,12 @@ window.QuizHost = (() => {
       }
       updateAnsweredCount();
       conn.send({ type: 'ack' });
-
-      const all = Object.values(players);
-      if (all.length > 0 && all.every(x => x.answered)) endQuestion();
+      checkAllFinished();
     } else if (data.type === 'guess' && roundActive) {
       const q = activeQuestions[currentQIndex];
       if (!q || getQuestionType(q) !== 'estimate') return;
       const p = players[conn.peer];
-      if (!p || p.answered) return;
+      if (!p || p.answered || p.lockedOutForRound) return;
       const numericGuess = Number(data.value);
       if (!Number.isFinite(numericGuess)) return;
       p.answered = true;
@@ -364,9 +438,7 @@ window.QuizHost = (() => {
       p.lastElapsed = (Date.now() - questionStartTime) / 1000;
       updateAnsweredCount();
       conn.send({ type: 'ack' });
-
-      const all = Object.values(players);
-      if (all.length > 0 && all.every(x => x.answered)) endQuestion();
+      checkAllFinished();
     } else if (data.type === 'reaction') {
       const p = players[conn.peer];
       if (!p) return;
@@ -398,6 +470,10 @@ window.QuizHost = (() => {
       p.lastGuess = null;
       p.lastPoints = 0;
       p.lastElapsed = null;
+      p.lastDoubled = false;
+      p.doubleArmed = false;
+      p.lockedOutForRound = false;
+      p.lockedOutByName = null;
     });
 
     document.getElementById('finaleBanner')?.classList.toggle('hidden', !isFinalQuestion());
@@ -423,13 +499,20 @@ window.QuizHost = (() => {
       });
     }
 
-    broadcast({
-      type: 'question',
-      num: currentQIndex + 1,
-      total: activeQuestions.length,
-      qType,
-      negation,
-      unit: q.unit || ''
+    const roster = getRosterPayload();
+    Object.values(players).forEach(p => {
+      if (p.conn && p.conn.open) {
+        p.conn.send({
+          type: 'question',
+          num: currentQIndex + 1,
+          total: activeQuestions.length,
+          qType,
+          negation,
+          unit: q.unit || '',
+          lockedOut: false,
+          players: roster
+        });
+      }
     });
 
     timerInterval = setInterval(() => {
@@ -442,17 +525,22 @@ window.QuizHost = (() => {
 
   function scoreEstimateRound(q) {
     const target = Number(q.target) || 0;
-    const multiplier = isFinalQuestion() ? 2 : 1;
-    const guesses = Object.values(players).filter(p => typeof p.lastGuess === 'number' && Number.isFinite(p.lastGuess));
+    const finaleMultiplier = isFinalQuestion() ? 2 : 1;
+    const guesses = Object.values(players).filter(
+      p => !p.lockedOutForRound && typeof p.lastGuess === 'number' && Number.isFinite(p.lastGuess)
+    );
     if (guesses.length === 0) return target;
 
     const minDiff = Math.min(...guesses.map(p => Math.abs(p.lastGuess - target)));
     guesses.forEach(p => {
       const diff = Math.abs(p.lastGuess - target);
+      const personalMultiplier = p.doubleArmed ? 2 : 1;
+      p.lastDoubled = Boolean(p.doubleArmed);
+      p.doubleArmed = false;
       if (diff === minDiff) {
         const exactBonus = diff === 0 ? 350 : 0;
         const speedBonus = Math.max(0, Math.round((20 - (p.lastElapsed ?? 20)) * 20));
-        p.lastPoints = (600 + exactBonus + speedBonus) * multiplier;
+        p.lastPoints = (600 + exactBonus + speedBonus) * finaleMultiplier * personalMultiplier;
         p.score += p.lastPoints;
         p.streak = (p.streak || 0) + 1;
         p.bestStreak = Math.max(p.bestStreak || 0, p.streak);
@@ -491,11 +579,15 @@ window.QuizHost = (() => {
     const sorted = Object.values(players).sort((a, b) => b.score - a.score);
     sorted.forEach((p, idx) => {
       if (p.conn && p.conn.open) {
-        const isCorrect = qType === 'estimate' ? p.lastPoints > 0 : p.lastAnswer === q.c;
+        const isCorrect = !p.lockedOutForRound && (
+          qType === 'estimate' ? p.lastPoints > 0 : p.lastAnswer === q.c
+        );
         p.conn.send({
           type: 'result',
           qType,
           correct: isCorrect,
+          lockedOut: Boolean(p.lockedOutForRound),
+          doubled: Boolean(p.lastDoubled && isCorrect),
           points: p.lastPoints,
           total: p.score,
           rank: idx + 1,
@@ -639,6 +731,7 @@ window.QuizHost = (() => {
     clearPhaseTimers();
     buildGameQuestions();
     currentQIndex = 0;
+    const roster = getRosterPayload();
     Object.values(players).forEach(p => {
       p.score = 0;
       p.prevScore = 0;
@@ -647,6 +740,21 @@ window.QuizHost = (() => {
       p.bestStreak = 0;
       p.maxRankGain = 0;
       p.lastElapsed = null;
+      p.powerupsUsed = { double: false, lockout: false, fifty: false };
+      p.doubleArmed = false;
+      p.lockedOutForRound = false;
+      p.lockedOutByName = null;
+      if (p.conn && p.conn.open) {
+        p.conn.send({
+          type: 'joined',
+          name: p.name,
+          score: 0,
+          rejoined: false,
+          resetPowerups: true,
+          powerupsUsed: p.powerupsUsed,
+          players: roster
+        });
+      }
     });
     showQuestion();
   }
@@ -719,6 +827,7 @@ window.QuizHost = (() => {
         if (!gameStarted) {
           delete players[conn.peer];
           renderPlayers();
+          broadcastRoster();
         } else {
           players[conn.peer].conn = null;
         }

@@ -10,7 +10,7 @@
   --blue: #3b82f6;
   --amber: #f59e0b;
   --cream: #f8fafc;
-  --muted: #cbe3d8;
+  --muted: #f3e8e8;
   --border: rgba(255, 255, 255, 0.14);
   --border-gold: rgb(255, 188, 30);
   --radius: 26px;
@@ -605,10 +605,79 @@ input[type="number"]:focus {
   justify-content: center;
   gap: 6px;
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
 }
 .pad-btn span { font-family: 'Nunito', 'Work Sans', sans-serif; font-size: 1.06rem; font-weight: 700; }
-.pad-btn:active { transform: scale(0.95); }
+.pad-btn:active:not(:disabled) { transform: scale(0.95); }
+.pad-btn.eliminated,
+.pad-btn:disabled {
+  opacity: 0.24;
+  cursor: not-allowed;
+  filter: grayscale(0.65);
+  box-shadow: none;
+}
+
+.powerup-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.powerup-btn {
+  border: 1.5px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 11px 12px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--cream);
+  font-family: 'Fredoka', 'Work Sans', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+.powerup-btn:hover:not(:disabled) {
+  background: rgba(255, 218, 107, 0.22);
+  transform: translateY(-1px);
+}
+.powerup-btn.armed {
+  background: linear-gradient(135deg, #ffe082, #f5b700);
+  color: #1c1402;
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 218, 107, 0.55);
+}
+.powerup-btn.used,
+.powerup-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.powerup-btn-red {
+  border-color: rgba(255, 77, 109, 0.72);
+  background: rgba(225, 29, 72, 0.26);
+}
+.powerup-lockout-wrap {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+}
+.lockout-select {
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 0.98rem;
+  min-width: 0;
+}
+.locked-out-banner {
+  border: 2px solid var(--red);
+  border-radius: 20px;
+  background: rgba(225, 29, 72, 0.22);
+  margin-top: 12px;
+}
 
 .status-banner { text-align: center; padding: 30px 20px; }
 .status-banner .big-emoji {

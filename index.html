@@ -202,6 +202,12 @@
         <p id="pWaitSub" style="color:var(--muted); margin-top:8px;">Nézd a TV-t, hamarosan indul a játék...</p>
       </div>
 
+      <div id="pLockedOutBox" class="status-banner locked-out-banner hidden">
+        <div class="big-emoji">🚫</div>
+        <h2>Ki lettél zárva!</h2>
+        <p id="pLockedOutSub" style="color:var(--muted); margin-top:8px;">Ebből a kérdésből most kimaradsz.</p>
+      </div>
+
       <div id="pPadBox" class="hidden">
         <p style="text-align:center; color:var(--gold); font-weight:700; font-size:1.1rem;" id="pQLabel">1. kérdés</p>
         <div class="player-pad">
@@ -222,6 +228,26 @@
           style="width:100%; padding:16px; border-radius:16px; font-size:1.4rem; text-align:center; margin:12px 0;"
         />
         <button id="btnSendEstimate" class="btn btn-gold" type="button" style="width:100%;">Tipp elküldése 🎯</button>
+      </div>
+
+      <div id="pPowerupBar" class="powerup-bar hidden">
+        <button id="btnPuDouble" class="powerup-btn" type="button" title="Dupla pont erre a kérdésre (csak neked)">
+          <span class="pu-emoji">✨</span>
+          <span class="pu-label">2× pont</span>
+        </button>
+        <button id="btnPuFifty" class="powerup-btn" type="button" title="Kivesz 2 rossz választ">
+          <span class="pu-emoji">✂️</span>
+          <span class="pu-label">50/50</span>
+        </button>
+        <div class="powerup-lockout-wrap">
+          <select id="lockoutTargetSelect" class="lockout-select" aria-label="Kit zársz ki?">
+            <option value="">Kit zársz ki?</option>
+          </select>
+          <button id="btnPuLockout" class="powerup-btn powerup-btn-red" type="button" title="Kizárja a választott játékost ebből a kérdésből">
+            <span class="pu-emoji">🚫</span>
+            <span class="pu-label">Kizárás</span>
+          </button>
+        </div>
       </div>
 
       <div id="pFeedbackBox" class="status-banner hidden">

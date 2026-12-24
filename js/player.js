@@ -19,6 +19,12 @@ window.QuizPlayer = (() => {
   let answerSent = false;
   let currentQuestionType = 'mcq';
 
+  let usedPowerups = { double: false, lockout: false, fifty: false };
+  let doubleArmedThisRound = false;
+  let lockedOutThisRound = false;
+  let eliminatedIndices = [];
+  let rosterPlayers = [];
+
   function isSafeImageDataUrl(url) {
     return typeof url === 'string' &&
       url.length <= 260000 &&
@@ -66,19 +72,75 @@ window.QuizPlayer = (() => {
 
   function setInputDisabled(disabled) {
     document.querySelectorAll('.pad-btn').forEach(btn => {
-      btn.disabled = disabled;
+      const idx = parseInt(btn.dataset.ans, 10);
+      const isEliminated = eliminatedIndices.includes(idx);
+      btn.classList.toggle('eliminated', isEliminated);
+      btn.disabled = disabled || isEliminated || lockedOutThisRound;
     });
     const estInput = document.getElementById('estimateInput');
     const estBtn = document.getElementById('btnSendEstimate');
-    if (estInput) estInput.disabled = disabled;
-    if (estBtn) estBtn.disabled = disabled;
+    if (estInput) estInput.disabled = disabled || lockedOutThisRound;
+    if (estBtn) estBtn.disabled = disabled || lockedOutThisRound;
+  }
+
+  function renderLockoutSelect() {
+    const select = document.getElementById('lockoutTargetSelect');
+    if (!select) return;
+    const prevValue = select.value;
+    const candidates = rosterPlayers.filter(p => p && p.id && p.id !== myPlayerId);
+    select.innerHTML = '<option value="">Kit zársz ki?</option>' + candidates.map(p =>
+      `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name || 'Játékos')}</option>`
+    ).join('');
+    if (candidates.some(p => p.id === prevValue)) {
+      select.value = prevValue;
+    }
+  }
+
+  function renderPowerupUi() {
+    const bar = document.getElementById('pPowerupBar');
+    const btnDouble = document.getElementById('btnPuDouble');
+    const btnFifty = document.getElementById('btnPuFifty');
+    const btnLockout = document.getElementById('btnPuLockout');
+    const select = document.getElementById('lockoutTargetSelect');
+
+    if (bar) {
+      bar.classList.toggle('hidden', !roundActiveFromHost || answerSent || lockedOutThisRound);
+    }
+
+    if (btnDouble) {
+      btnDouble.classList.toggle('armed', doubleArmedThisRound);
+      btnDouble.classList.toggle('used', usedPowerups.double && !doubleArmedThisRound);
+      btnDouble.disabled = !roundActiveFromHost || answerSent || lockedOutThisRound || usedPowerups.double || doubleArmedThisRound;
+    }
+
+    if (btnFifty) {
+      btnFifty.classList.toggle('used', usedPowerups.fifty);
+      btnFifty.disabled = !roundActiveFromHost || answerSent || lockedOutThisRound || usedPowerups.fifty || currentQuestionType !== 'mcq';
+    }
+
+    if (select) {
+      select.disabled = !roundActiveFromHost || answerSent || lockedOutThisRound || usedPowerups.lockout;
+    }
+
+    if (btnLockout) {
+      btnLockout.classList.toggle('used', usedPowerups.lockout);
+      btnLockout.disabled = !roundActiveFromHost || answerSent || lockedOutThisRound || usedPowerups.lockout;
+    }
   }
 
   function showSub(which) {
     document.getElementById('pWaitBox').classList.toggle('hidden', which !== 'wait');
+    document.getElementById('pLockedOutBox')?.classList.toggle('hidden', which !== 'locked');
     document.getElementById('pPadBox').classList.toggle('hidden', which !== 'pad');
     document.getElementById('pEstimateBox')?.classList.toggle('hidden', which !== 'estimate');
     document.getElementById('pFeedbackBox').classList.toggle('hidden', which !== 'fb');
+    renderPowerupUi();
+  }
+
+  function resetRoundPowerups() {
+    doubleArmedThisRound = false;
+    lockedOutThisRound = false;
+    eliminatedIndices = [];
   }
 
   function syncLandingProfile() {
@@ -86,11 +148,33 @@ window.QuizPlayer = (() => {
   }
 
   function handleMessage(data) {
+    if (!data || typeof data !== 'object') return;
+
+    if (data.type === 'roster') {
+      rosterPlayers = Array.isArray(data.players) ? data.players : [];
+      renderLockoutSelect();
+      return;
+    }
+
     if (data.type === 'joined') {
       myScore = Number(data.score) || 0;
       roundActiveFromHost = false;
       answerSent = false;
       currentQuestionType = 'mcq';
+      if (data.resetPowerups || !data.rejoined) {
+        usedPowerups = { double: false, lockout: false, fifty: false };
+      } else if (data.powerupsUsed && typeof data.powerupsUsed === 'object') {
+        usedPowerups = {
+          double: Boolean(data.powerupsUsed.double),
+          lockout: Boolean(data.powerupsUsed.lockout),
+          fifty: Boolean(data.powerupsUsed.fifty)
+        };
+      }
+      resetRoundPowerups();
+      if (Array.isArray(data.players)) {
+        rosterPlayers = data.players;
+        renderLockoutSelect();
+      }
       setInputDisabled(false);
       window.QuizApp.showView('player-play');
       const avatarHtml = renderAvatarHtml(myAvatar, myAvatarDataUrl, 'player-avatar-img');
@@ -107,7 +191,24 @@ window.QuizPlayer = (() => {
       roundActiveFromHost = true;
       answerSent = false;
       currentQuestionType = data.qType || 'mcq';
-      setInputDisabled(false);
+      resetRoundPowerups();
+      lockedOutThisRound = Boolean(data.lockedOut);
+      if (Array.isArray(data.players)) {
+        rosterPlayers = data.players;
+        renderLockoutSelect();
+      }
+      setInputDisabled(lockedOutThisRound);
+
+      if (lockedOutThisRound) {
+        const subEl = document.getElementById('pLockedOutSub');
+        if (subEl) {
+          subEl.textContent = data.lockedOutBy
+            ? `${data.lockedOutBy} kizárt ebből a kérdésből.`
+            : 'Ebből a kérdésből most kimaradsz.';
+        }
+        showSub('locked');
+        return;
+      }
 
       if (currentQuestionType === 'estimate') {
         const unitText = data.unit ? ` (${data.unit})` : '';
@@ -127,15 +228,41 @@ window.QuizPlayer = (() => {
           `${prefix}${data.num}. / ${data.total} kérdés – Válassz!`;
         showSub('pad');
       }
+    } else if (data.type === 'powerup_ack') {
+      if (data.powerup === 'double') {
+        usedPowerups.double = true;
+        doubleArmedThisRound = true;
+      } else if (data.powerup === 'lockout') {
+        usedPowerups.lockout = true;
+      } else if (data.powerup === 'fifty') {
+        usedPowerups.fifty = true;
+        if (Array.isArray(data.removedIndices)) {
+          eliminatedIndices = data.removedIndices.map(n => Number(n));
+          setInputDisabled(answerSent);
+        }
+      }
+      renderPowerupUi();
+    } else if (data.type === 'locked_out') {
+      lockedOutThisRound = true;
+      roundActiveFromHost = false;
+      setInputDisabled(true);
+      const subEl = document.getElementById('pLockedOutSub');
+      if (subEl) {
+        subEl.textContent = data.byName
+          ? `${data.byName} kizárt ebből a kérdésből.`
+          : 'Ebből a kérdésből most kimaradsz.';
+      }
+      showSub('locked');
     } else if (data.type === 'ack') {
       roundActiveFromHost = false;
       answerSent = true;
       setInputDisabled(true);
+      const dblNote = doubleArmedThisRound ? ' (2× szorzó aktív!)' : '';
       document.getElementById('pFbEmoji').textContent = '✅';
       document.getElementById('pFbTitle').textContent = currentQuestionType === 'estimate'
         ? 'Tipp rögzítve!'
         : 'Válasz rögzítve!';
-      document.getElementById('pFbSub').textContent = 'Várjuk a többieket...';
+      document.getElementById('pFbSub').textContent = `Várjuk a többieket...${dblNote}`;
       showSub('fb');
     } else if (data.type === 'result') {
       roundActiveFromHost = false;
@@ -143,10 +270,14 @@ window.QuizPlayer = (() => {
       setInputDisabled(true);
       myScore = Number(data.total) || 0;
       document.getElementById('pHeaderScore').textContent = `${myScore} pont`;
-      if (data.correct) {
+      if (data.lockedOut) {
+        document.getElementById('pFbEmoji').textContent = '🚫';
+        document.getElementById('pFbTitle').textContent = 'Kizárva (0 pont)';
+      } else if (data.correct) {
         window.QuizAudio?.correct?.();
+        const dblTag = data.doubled ? ' (2×!)' : '';
         document.getElementById('pFbEmoji').textContent = '🎉';
-        document.getElementById('pFbTitle').textContent = `Helyes! +${data.points} pont`;
+        document.getElementById('pFbTitle').textContent = `Helyes! +${data.points} pont${dblTag}`;
       } else {
         window.QuizAudio?.wrong?.();
         document.getElementById('pFbEmoji').textContent = '😅';
@@ -158,6 +289,12 @@ window.QuizPlayer = (() => {
       document.getElementById('pFbSub').textContent = `Jelenlegi helyezésed: ${data.rank}.${targetInfo}`;
       showSub('fb');
     }
+  }
+
+  function sendPowerup(powerup, extra = {}) {
+    if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent || lockedOutThisRound) return;
+    hostConn.send({ type: 'powerup', powerup, ...extra });
+    window.QuizAudio?.tick?.();
   }
 
   function bindEvents() {
@@ -237,6 +374,7 @@ window.QuizPlayer = (() => {
       myName = name;
       answerSent = false;
       roundActiveFromHost = false;
+      resetRoundPowerups();
       setInputDisabled(false);
       errEl.textContent = 'Csatlakozás...';
 
@@ -260,6 +398,7 @@ window.QuizPlayer = (() => {
           answerSent = false;
           setInputDisabled(false);
           roundActiveFromHost = false;
+          renderPowerupUi();
           errEl.textContent = 'Megszakadt a kapcsolat a szobával. Lépj be újra!';
         });
         hostConn.on('error', () => { errEl.textContent = 'Nem sikerült csatlakozni a szobához.'; });
@@ -267,18 +406,39 @@ window.QuizPlayer = (() => {
       peer.on('error', () => { errEl.textContent = 'Hiba történt. Ellenőrizd a kódot és a netet!'; });
     });
 
+    document.getElementById('btnPuDouble')?.addEventListener('click', () => {
+      if (usedPowerups.double || doubleArmedThisRound) return;
+      sendPowerup('double');
+    });
+
+    document.getElementById('btnPuFifty')?.addEventListener('click', () => {
+      if (usedPowerups.fifty || currentQuestionType !== 'mcq') return;
+      sendPowerup('fifty');
+    });
+
+    document.getElementById('btnPuLockout')?.addEventListener('click', () => {
+      if (usedPowerups.lockout) return;
+      const select = document.getElementById('lockoutTargetSelect');
+      const targetPlayerId = select ? select.value : '';
+      if (!targetPlayerId) return;
+      sendPowerup('lockout', { targetPlayerId });
+    });
+
     document.querySelectorAll('.pad-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent) return;
+        const idx = parseInt(btn.dataset.ans, 10);
+        if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent || lockedOutThisRound) return;
+        if (eliminatedIndices.includes(idx)) return;
         answerSent = true;
         setInputDisabled(true);
-        hostConn.send({ type: 'answer', index: parseInt(btn.dataset.ans, 10) });
+        renderPowerupUi();
+        hostConn.send({ type: 'answer', index: idx });
         window.QuizAudio?.tick?.();
       });
     });
 
     document.getElementById('btnSendEstimate')?.addEventListener('click', () => {
-      if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent) return;
+      if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent || lockedOutThisRound) return;
       const input = document.getElementById('estimateInput');
       const raw = input ? input.value.trim() : '';
       const numericValue = Number(raw);
@@ -286,6 +446,7 @@ window.QuizPlayer = (() => {
 
       answerSent = true;
       setInputDisabled(true);
+      renderPowerupUi();
       hostConn.send({ type: 'guess', value: numericValue });
       window.QuizAudio?.tick?.();
     });
