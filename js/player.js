@@ -1,6 +1,8 @@
 window.QuizPlayer = (() => {
   const AVATAR_STORAGE_KEY = 'xmas_avatar_url';
   const PLAYER_ID_KEY = 'xmas_player_id';
+  const ROOM_STORAGE_KEY = 'xmas_last_room_code';
+  const NAME_STORAGE_KEY = 'xmas_last_player_name';
   const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
 
   let myPlayerId = localStorage.getItem(PLAYER_ID_KEY);
@@ -15,6 +17,7 @@ window.QuizPlayer = (() => {
   let myAvatarDataUrl = null;
   let myScore = 0;
   let myName = '';
+  let myRoomCode = '';
   let roundActiveFromHost = false;
   let answerSent = false;
   let currentQuestionType = 'mcq';
@@ -68,6 +71,42 @@ window.QuizPlayer = (() => {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
+  }
+
+  function getSavedSession() {
+    const code = (localStorage.getItem(ROOM_STORAGE_KEY) || '').trim().toUpperCase();
+    const name = (localStorage.getItem(NAME_STORAGE_KEY) || '').trim();
+    return {
+      code: code.length === 4 ? code : '',
+      name
+    };
+  }
+
+  function saveSession(code, name) {
+    if (code && code.length === 4) {
+      localStorage.setItem(ROOM_STORAGE_KEY, code.toUpperCase());
+    }
+    if (name) {
+      localStorage.setItem(NAME_STORAGE_KEY, name.trim());
+    }
+  }
+
+  function syncReconnectUi(show = false) {
+    const { code, name } = getSavedSession();
+    const hasSaved = Boolean(code && name);
+    const label = hasSaved ? `🔄 Újracsatlakozás (${code})` : '🔄 Újracsatlakozás a szobához';
+
+    const joinBtn = document.getElementById('btnReconnectRoom');
+    if (joinBtn) {
+      joinBtn.textContent = label;
+      joinBtn.classList.toggle('hidden', !(hasSaved && show));
+    }
+
+    const playBtn = document.getElementById('btnReconnectPlay');
+    if (playBtn) {
+      playBtn.textContent = label;
+      playBtn.classList.toggle('hidden', !(hasSaved && show));
+    }
   }
 
   function setInputDisabled(disabled) {
@@ -161,6 +200,7 @@ window.QuizPlayer = (() => {
       roundActiveFromHost = false;
       answerSent = false;
       currentQuestionType = 'mcq';
+      syncReconnectUi(false);
       if (data.resetPowerups || !data.rejoined) {
         usedPowerups = { double: false, lockout: false, fifty: false };
       } else if (data.powerupsUsed && typeof data.powerupsUsed === 'object') {
@@ -291,6 +331,67 @@ window.QuizPlayer = (() => {
     }
   }
 
+  function connectToRoom(code, name) {
+    const errEl = document.getElementById('joinError');
+    const cleanCode = (code || '').trim().toUpperCase();
+    const cleanName = (name || '').trim();
+
+    if (errEl) errEl.textContent = '';
+    if (cleanCode.length !== 4) {
+      if (errEl) errEl.textContent = 'Add meg a 4 karakteres szobakódot!';
+      return;
+    }
+    if (!cleanName) {
+      if (errEl) errEl.textContent = 'Add meg a neved!';
+      return;
+    }
+
+    myRoomCode = cleanCode;
+    myName = cleanName;
+    saveSession(myRoomCode, myName);
+
+    answerSent = false;
+    roundActiveFromHost = false;
+    resetRoundPowerups();
+    setInputDisabled(false);
+    syncReconnectUi(false);
+    if (errEl) errEl.textContent = 'Csatlakozás...';
+
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on('open', () => {
+      const prefix = window.QuizHost?.roomPrefix || 'xmas-kviz-2026-';
+      hostConn = peer.connect(prefix + myRoomCode);
+      hostConn.on('open', () => {
+        if (errEl) errEl.textContent = '';
+        hostConn.send({
+          type: 'join',
+          playerId: myPlayerId,
+          name: myName,
+          avatar: myAvatar,
+          avatarDataUrl: myAvatarDataUrl
+        });
+      });
+      hostConn.on('data', handleMessage);
+      hostConn.on('close', () => {
+        answerSent = false;
+        setInputDisabled(false);
+        roundActiveFromHost = false;
+        renderPowerupUi();
+        syncReconnectUi(true);
+        if (errEl) errEl.textContent = 'Megszakadt a kapcsolat a szobával. Kattints az újracsatlakozásra!';
+      });
+      hostConn.on('error', () => {
+        syncReconnectUi(true);
+        if (errEl) errEl.textContent = 'Nem sikerült csatlakozni a szobához.';
+      });
+    });
+    peer.on('error', () => {
+      syncReconnectUi(true);
+      if (errEl) errEl.textContent = 'Hiba történt. Ellenőrizd a kódot és a netet!';
+    });
+  }
+
   function sendPowerup(powerup, extra = {}) {
     if (!hostConn || !hostConn.open || !roundActiveFromHost || answerSent || lockedOutThisRound) return;
     hostConn.send({ type: 'powerup', powerup, ...extra });
@@ -302,6 +403,17 @@ window.QuizPlayer = (() => {
     const previewEl = document.getElementById('avatarPreview');
     const clearBtn = document.getElementById('btnClearAvatar');
     const errEl = document.getElementById('joinError');
+    const codeInput = document.getElementById('joinCode');
+    const nameInput = document.getElementById('playerName');
+
+    const saved = getSavedSession();
+    if (codeInput && !codeInput.value && saved.code) {
+      codeInput.value = saved.code;
+    }
+    if (nameInput && !nameInput.value && saved.name) {
+      nameInput.value = saved.name;
+    }
+    syncReconnectUi(Boolean(saved.code && saved.name));
 
     const savedImg = localStorage.getItem(AVATAR_STORAGE_KEY);
     if (isSafeImageDataUrl(savedImg)) {
@@ -364,47 +476,20 @@ window.QuizPlayer = (() => {
     });
 
     document.getElementById('btnJoinRoom').addEventListener('click', () => {
-      const code = document.getElementById('joinCode').value.trim().toUpperCase();
-      const name = document.getElementById('playerName').value.trim();
-      errEl.textContent = '';
-
-      if (code.length !== 4) { errEl.textContent = 'Add meg a 4 karakteres szobakódot!'; return; }
-      if (!name) { errEl.textContent = 'Add meg a neved!'; return; }
-
-      myName = name;
-      answerSent = false;
-      roundActiveFromHost = false;
-      resetRoundPowerups();
-      setInputDisabled(false);
-      errEl.textContent = 'Csatlakozás...';
-
-      if (peer) peer.destroy();
-      peer = new Peer();
-      peer.on('open', () => {
-        const prefix = window.QuizHost?.roomPrefix || 'xmas-kviz-2026-';
-        hostConn = peer.connect(prefix + code);
-        hostConn.on('open', () => {
-          errEl.textContent = '';
-          hostConn.send({
-            type: 'join',
-            playerId: myPlayerId,
-            name: myName,
-            avatar: myAvatar,
-            avatarDataUrl: myAvatarDataUrl
-          });
-        });
-        hostConn.on('data', handleMessage);
-        hostConn.on('close', () => {
-          answerSent = false;
-          setInputDisabled(false);
-          roundActiveFromHost = false;
-          renderPowerupUi();
-          errEl.textContent = 'Megszakadt a kapcsolat a szobával. Lépj be újra!';
-        });
-        hostConn.on('error', () => { errEl.textContent = 'Nem sikerült csatlakozni a szobához.'; });
-      });
-      peer.on('error', () => { errEl.textContent = 'Hiba történt. Ellenőrizd a kódot és a netet!'; });
+      connectToRoom(codeInput.value, nameInput.value);
     });
+
+    const handleReconnectClick = () => {
+      const currentSaved = getSavedSession();
+      const targetCode = (codeInput?.value || currentSaved.code || myRoomCode).trim().toUpperCase();
+      const targetName = (nameInput?.value || currentSaved.name || myName).trim();
+      if (codeInput && targetCode) codeInput.value = targetCode;
+      if (nameInput && targetName) nameInput.value = targetName;
+      connectToRoom(targetCode, targetName);
+    };
+
+    document.getElementById('btnReconnectRoom')?.addEventListener('click', handleReconnectClick);
+    document.getElementById('btnReconnectPlay')?.addEventListener('click', handleReconnectClick);
 
     document.getElementById('btnPuDouble')?.addEventListener('click', () => {
       if (usedPowerups.double || doubleArmedThisRound) return;
