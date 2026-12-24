@@ -68,7 +68,7 @@ body::before {
   z-index: 1;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 24px 56px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -818,6 +818,6 @@ select {
 }
 
 @media (max-width: 520px) {
-  .app { padding: 14px; }
+  .app { padding: 14px 14px 64px; }
   .card { padding: 20px 16px; border-radius: 22px; }
 }
