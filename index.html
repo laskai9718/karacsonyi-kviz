@@ -29,9 +29,9 @@
     </header>
 
     <section id="view-landing" class="card">
-      <h1 style="text-align:center; font-size: clamp(1.7rem, 4vw, 2.5rem);">Válaszd ki, mit használsz most!</h1>
+      <h1 style="text-align:center; font-size: clamp(1.75rem, 4vw, 2.55rem); color: var(--gold-bright);">Válaszd ki, mit használsz most!</h1>
       <div class="landing-grid">
-        <div class="card mode-card" style="background: rgba(0,0,0,0.22);">
+        <div class="card mode-card" style="background: linear-gradient(160deg, rgba(255, 209, 102, 0.14), rgba(11, 36, 29, 0.55)); border-color: rgba(255, 209, 102, 0.32);">
           <div>
             <div class="mode-emoji">📺</div>
             <h2>TV / Számítógép</h2>
@@ -40,7 +40,7 @@
           <button id="btnHostMode" class="btn btn-gold" type="button">Játék indítása (Host)</button>
         </div>
 
-        <div class="card mode-card" style="background: rgba(0,0,0,0.22);">
+        <div class="card mode-card" style="background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(11, 36, 29, 0.55)); border-color: rgba(74, 222, 128, 0.34);">
           <div>
             <div class="mode-emoji">📱</div>
             <h2>Telefon (Játékos)</h2>
@@ -60,7 +60,7 @@
       <div class="lobby-layout">
         <div>
           <div class="room-code-box">
-            <div style="color:var(--muted); font-weight:600;">SZOBAKÓD</div>
+            <div style="color:var(--muted); font-weight:700; letter-spacing:0.08em;">SZOBAKÓD</div>
             <div id="hostRoomCode" class="room-code">----</div>
             <div style="text-align:center; margin-bottom:14px;">
               <button id="btnOpenQrModal" class="btn btn-outline" type="button" style="padding:10px 18px; font-size:0.95rem;">
@@ -70,7 +70,7 @@
             <div id="qrcode"></div>
             <div class="join-url" id="joinUrlText"></div>
           </div>
-          <p id="hostStatus" style="text-align:center; color:var(--gold); font-weight:600;">Csatlakozás a szerverhez...</p>
+          <p id="hostStatus" style="text-align:center; color:var(--gold); font-weight:700;">Csatlakozás a szerverhez...</p>
         </div>
 
         <div>
@@ -78,7 +78,7 @@
           <p style="color:var(--muted); font-size:0.95rem;">Olvassátok be a QR-kódot telefonnal, vagy adjátok meg a kódot!</p>
           <div id="playersList" class="players-list"></div>
 
-          <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div style="margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <label for="questionCountSelect" style="margin:0; color:var(--gold); font-weight:700;">
               Kérdések száma a körben:
             </label>
@@ -98,7 +98,7 @@
           </div>
 
           <div id="customQForm" class="custom-q-box hidden">
-            <h3 style="margin-bottom:10px; font-size:1.1rem;">Új kérdés hozzáadása (jelenleg: <span id="qTotalCount">500</span> db)</h3>
+            <h3 style="margin-bottom:10px; font-size:1.1rem; color: var(--gold-bright);">Új kérdés hozzáadása (jelenleg: <span id="qTotalCount">500</span> db)</h3>
             <input type="text" id="cqText" placeholder="Pl. Hány rénszarvas húzza a Mikulás szánját?" />
             <div class="custom-q-grid">
               <input type="text" id="cq0" placeholder="A válasz" />
@@ -106,7 +106,7 @@
               <input type="text" id="cq2" placeholder="C válasz" />
               <input type="text" id="cq3" placeholder="D válasz" />
             </div>
-            <div style="display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+            <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
               <select id="cqCorrect">
                 <option value="0">Helyes: A</option>
                 <option value="1">Helyes: B</option>
@@ -139,13 +139,13 @@
 
       <div id="answeredChips" class="answered-chips"></div>
 
-      <div style="text-align:center; margin-top:20px;">
+      <div style="text-align:center; margin-top:22px;">
         <button id="btnNextPhase" class="btn btn-gold hidden" type="button">Ranglista mutatása ➡️</button>
       </div>
     </section>
 
     <section id="view-host-leaderboard" class="card hidden">
-      <h2 id="lbTitle" style="text-align:center; font-size:2rem;">🏆 Aktuális állás</h2>
+      <h2 id="lbTitle" style="text-align:center; font-size:2rem; color: var(--gold-bright);">🏆 Aktuális állás</h2>
       <div class="lb-auto-bar">
         <span id="lbAutoTimer" class="badge">⏱️ Ranglista: 10 mp</span>
       </div>
@@ -153,42 +153,43 @@
       <div id="leaderboardList" class="leaderboard"></div>
       <div id="miniAwardsBar" class="mini-awards-bar hidden"></div>
       <div id="finalSummaryBox" class="final-summary-box hidden"></div>
-      <div style="text-align:center; margin-top:20px;">
+      <div style="text-align:center; margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
         <button id="btnNextQuestion" class="btn btn-gold" type="button">Következő kérdés ➡️</button>
         <button id="btnRestartGame" class="btn btn-green hidden" type="button">Új játék indítása 🔄</button>
       </div>
     </section>
 
     <section id="view-player-join" class="card hidden" style="max-width:460px; margin:0 auto; width:100%;">
-  <h2 style="text-align:center; margin-bottom:18px;">Csatlakozás a kvízhez</h2>
-  <div class="form-group">
-    <label for="joinCode">Szobakód (4 karakter)</label>
-    <input type="text" id="joinCode" maxlength="4" placeholder="PL. XMAS" style="text-transform:uppercase; text-align:center; letter-spacing:0.2em; font-weight:800;" />
-  </div>
-  <div class="form-group">
-    <label for="playerName">Neved / Beceneved</label>
-    <input type="text" id="playerName" maxlength="16" placeholder="Pl. Anna" />
-  </div>
-  <div class="form-group">
-    <label>Válassz avatart vagy tölts fel saját képet</label>
-    <div class="avatars" id="avatarPicker">
-      <button type="button" class="avatar-btn selected">🎅</button>
-      <button type="button" class="avatar-btn">🤶</button>
-      <button type="button" class="avatar-btn">🦌</button>
-      <button type="button" class="avatar-btn">⛄</button>
-      <button type="button" class="avatar-btn">🧝</button>
-      <button type="button" class="avatar-btn">🍪</button>
-    </div>
-    <div class="avatar-upload-row">
-      <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
-      <button type="button" id="btnUploadAvatar" class="btn btn-outline" style="padding:10px 14px; font-size:0.95rem; display:inline-flex; align-items:center; gap:6px; line-height:1.1;">📷 Saját kép</button>
-      <img id="avatarPreview" class="avatar-preview hidden" alt="Profilkép előnézet" />
-      <button type="button" id="btnClearAvatar" class="icon-btn hidden">Törlés</button>
-    </div>
-  </div>
-  <button id="btnJoinRoom" class="btn btn-gold" type="button" style="width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;">Belépés 🎮</button>
-  <p id="joinError" style="color:#ff9494; text-align:center; margin-top:12px; font-weight:600;"></p>
-</section>
+      <h2 style="text-align:center; margin-bottom:18px; color: var(--gold-bright);">Csatlakozás a kvízhez</h2>
+      <div class="form-group">
+        <label for="joinCode">Szobakód (4 karakter)</label>
+        <input type="text" id="joinCode" maxlength="4" placeholder="PL. XMAS" style="text-transform:uppercase; text-align:center; letter-spacing:0.2em; font-weight:800;" />
+      </div>
+      <div class="form-group">
+        <label for="playerName">Neved / Beceneved</label>
+        <input type="text" id="playerName" maxlength="16" placeholder="Pl. Anna" />
+      </div>
+      <div class="form-group">
+        <label>Válassz avatart vagy tölts fel saját képet</label>
+        <div class="avatars" id="avatarPicker">
+          <button type="button" class="avatar-btn selected">🎅</button>
+          <button type="button" class="avatar-btn">🤶</button>
+          <button type="button" class="avatar-btn">🦌</button>
+          <button type="button" class="avatar-btn">⛄</button>
+          <button type="button" class="avatar-btn">🧝</button>
+          <button type="button" class="avatar-btn">🍪</button>
+        </div>
+        <div class="avatar-upload-row">
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+          <button type="button" id="btnUploadAvatar" class="btn btn-outline" style="padding:10px 14px; font-size:0.95rem; display:inline-flex; align-items:center; gap:6px; line-height:1.1;">📷 Saját kép</button>
+          <img id="avatarPreview" class="avatar-preview hidden" alt="Profilkép előnézet" />
+          <button type="button" id="btnClearAvatar" class="icon-btn hidden">Törlés</button>
+        </div>
+      </div>
+      <button id="btnJoinRoom" class="btn btn-gold" type="button" style="width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;">Belépés 🎮</button>
+      <p id="joinError" style="color:#ff8fa3; text-align:center; margin-top:12px; font-weight:700;"></p>
+    </section>
+
     <section id="view-player-play" class="card hidden" style="max-width:520px; margin:0 auto; width:100%;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
         <div id="pHeaderName" style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:1.1rem; min-width:0;"></div>
@@ -218,7 +219,7 @@
           id="estimateInput"
           inputmode="numeric"
           placeholder="Pl. 8"
-          style="width:100%; padding:16px; border-radius:14px; font-size:1.4rem; text-align:center; margin:12px 0;"
+          style="width:100%; padding:16px; border-radius:16px; font-size:1.4rem; text-align:center; margin:12px 0;"
         />
         <button id="btnSendEstimate" class="btn btn-gold" type="button" style="width:100%;">Tipp elküldése 🎯</button>
       </div>
