@@ -5,6 +5,8 @@ window.QuizHost = (() => {
   const ROOM_PREFIX = 'xmas-kviz-2026-';
   const ALLOWED_REACTIONS = ['🎄', '👏', '😱', '🤣'];
   let activeQuestions = [];
+  let usedBaseKeys = new Set();
+  let usedBonusKeys = new Set();
   let peer = null;
   let roomCode = '';
   let players = {};
@@ -17,6 +19,10 @@ window.QuizHost = (() => {
   let questionStartTime = 0;
   let roundActive = false;
   let gameStarted = false;
+
+  function questionKey(q) {
+    return `${q?.type || 'mcq'}::${String(q?.q || '').trim().toLowerCase()}`;
+  }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, m => ({
@@ -133,23 +139,37 @@ window.QuizHost = (() => {
     if (allOpt) allOpt.textContent = `Összes (${allQuestions.length})`;
   }
 
+  function drawFromPool(pool, usedSet, count) {
+    const fresh = shuffleArray(pool.filter(q => !usedSet.has(questionKey(q))));
+    const picked = fresh.slice(0, count);
+    picked.forEach(q => usedSet.add(questionKey(q)));
+
+    if (picked.length < count) {
+      usedSet.clear();
+      const refill = shuffleArray(pool).slice(0, count - picked.length);
+      refill.forEach(q => usedSet.add(questionKey(q)));
+      picked.push(...refill);
+    }
+    return picked;
+  }
+
   function buildGameQuestions() {
     const select = document.getElementById('questionCountSelect');
     const rawVal = select ? select.value : '15';
-    const basePool = shuffleArray(baseQuestions);
-    const bonusPool = shuffleArray(bonusQuestions);
 
     if (rawVal === 'all') {
-      activeQuestions = shuffleArray([...basePool, ...bonusPool]);
+      const pickedBase = drawFromPool(baseQuestions, usedBaseKeys, baseQuestions.length);
+      const pickedBonus = drawFromPool(bonusQuestions, usedBonusKeys, bonusQuestions.length);
+      activeQuestions = shuffleArray([...pickedBase, ...pickedBonus]);
       return;
     }
 
     const requested = Math.max(1, parseInt(rawVal, 10) || 15);
-    const bonusCount = bonusPool.length > 0
-      ? Math.min(bonusPool.length, Math.max(1, Math.floor(requested / 4)))
+    const bonusCount = bonusQuestions.length > 0
+      ? Math.min(bonusQuestions.length, Math.max(1, Math.floor(requested / 4)))
       : 0;
-    const pickedBonus = bonusPool.slice(0, bonusCount);
-    const pickedBase = basePool.slice(0, Math.max(0, requested - pickedBonus.length));
+    const pickedBonus = drawFromPool(bonusQuestions, usedBonusKeys, bonusCount);
+    const pickedBase = drawFromPool(baseQuestions, usedBaseKeys, Math.max(0, requested - pickedBonus.length));
 
     activeQuestions = shuffleArray([...pickedBase, ...pickedBonus]);
   }
@@ -804,6 +824,8 @@ window.QuizHost = (() => {
     roundActive = false;
     roomCode = randomCode();
     players = {};
+    usedBaseKeys.clear();
+    usedBonusKeys.clear();
     syncQuestionCountOptions();
     document.getElementById('hostRoomCode').textContent = roomCode;
 
